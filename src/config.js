@@ -10,9 +10,14 @@ export const CONFIG = {
   logo: null,
 
   /** Rounds in one game (capped by the number of images). */
-  roundsPerGame: 8,
-  /** Order rounds from easy to hard using each image's "difficulty" (1–3). */
+  roundsPerGame: 10,
+  /** Order rounds from easy to hard using each image's "difficulty" (1–4). */
   progressiveDifficulty: true,
+  /**
+   * Difficulty of each round, in order (1 easy … 4 very hard). Easy start, the last two really hard.
+   * A game with fewer rounds stretches this plan, so it still ends on the hardest.
+   */
+  roundPlan: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4],
 
   /** Circles shown at each stage, unless an image overrides "stages" in images.json. */
   stages: [2, 4, 8, 16, 32, 64, 128],
@@ -29,8 +34,15 @@ export const CONFIG = {
   /** Speed slider range and default. */
   speed: { min: 0.25, max: 4, default: 1 },
 
-  /** Optional countdown per stage (host toggles it with T). It never auto-advances. */
+  /**
+   * Optional countdown per stage (host toggles it with T). When it runs out the game adds circles
+   * by itself; after the last stage it reveals the answer ("Nobody got this one").
+   * It never starts the next round on its own.
+   */
   timer: { enabledByDefault: false, secondsPerStage: 20 },
+
+  /** A soft tone that rises and falls with the pen's speed while it draws. */
+  drawingTone: true,
 
   /** Players per game. */
   minPlayers: 1,

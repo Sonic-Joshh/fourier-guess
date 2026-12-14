@@ -70,16 +70,45 @@ const neck = [[-15, -55], [-15, -62], [-17, -64], [-15, -66], [-17, -68], [-15, 
 const bulbPts = [...bulb, ...neck, ...[...neck].reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x, -y]);
 write('light-bulb.svg', poly(bulbPts), '-45 -45 90 130');
 
+// Leaning Tower of Pisa: 8 stacked tiers with balconies, then tilted ~5°
+const pisaRight = [[0, 0], [16, 0], [16, 6], [22, 8], [22, 16]];
+let y = 16;
+for (let tier = 0; tier < 6; tier++) {
+  pisaRight.push([27, y + 1], [27, y + 4], [23, y + 4], [23, y + 20]);
+  y += 20;
+}
+pisaRight.push([27, y + 1], [27, y + 4], [19, y + 4], [19, y + 22], [22, y + 23], [22, y + 26], [16, y + 26], [0.01, y + 26]);
+const pisaUp = [...pisaRight, ...[...pisaRight].reverse().map(([x, yy]) => [-x, yy])];
+const lean = (5 * Math.PI) / 180;
+const pisa = pisaUp.map(([x, yy]) => [x * Math.cos(lean) + yy * Math.sin(lean), -(-x * Math.sin(lean) + yy * Math.cos(lean))]);
+write('pisa.svg', poly(pisa), '-40 -175 110 180');
+
+// Sydney Opera House: a platform with four sail shells
+const opera = [[0, 0], [210, 0], [210, 12], [200, 14]];
+const shell = (x0, x1, peakX, h) => {
+  // convex front edge from (x1, base) up to the peak, then a straight steep back edge down at x0
+  const pts = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    pts.push([x1 + (peakX - x1) * t, 14 + h * Math.sin((t * Math.PI) / 2) ** 1.4]);
+  }
+  pts.push([x0, 14 + h * 0.15]);
+  return pts;
+};
+opera.push(...shell(160, 198, 150, 38), ...shell(118, 160, 105, 58), ...shell(72, 118, 60, 78), ...shell(25, 72, 18, 66));
+opera.push([10, 14], [0, 12]);
+write('opera-house.svg', poly(opera.map(([x, yy]) => [x, 100 - yy])), '-5 0 220 105');
+
 // ---- glyphs -----------------------------------------------------------------
 const FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';
 if (existsSync(FONT)) {
   const font = opentype.parse(readFileSync(FONT).buffer);
-  for (const [name, ch] of [['pi', 'π'], ['sigma', 'Σ'], ['sqrt', '√'], ['integral', '∫'], ['lambda', 'λ'], ['question', '?']]) {
+  for (const [name, ch] of [['pi', 'π'], ['sigma', 'Σ'], ['sqrt', '√'], ['integral', '∫'], ['lambda', 'λ'], ['partial', '∂'], ['zeta', 'ζ'], ['aleph', 'ℵ']]) {
     const d = font.getPath(ch, 0, 0, 100).toPathData(2);
     const parts = d.split(/(?=M)/).length;
     // keep only the largest contour (drops holes and dots)
     const sub = d.split(/(?=M)/).sort((a, b) => b.length - a.length)[0];
-    writeFileSync(join(OUT, `${name}.svg`), svg(name === 'question' ? d : sub, '-10 -110 120 140'));
+    writeFileSync(join(OUT, `${name}.svg`), svg(sub, '-10 -110 120 140'));
     console.log(`${ch}: ${parts} contour(s)`);
   }
 } else console.warn('DejaVu Sans not found; skipping glyphs');
@@ -88,7 +117,7 @@ if (existsSync(FONT)) {
 const geo = process.argv[2];
 if (geo && existsSync(geo)) {
   const data = JSON.parse(readFileSync(geo, 'utf8'));
-  for (const [file, iso] of [['italy.svg', 'ITA'], ['australia.svg', 'AUS'], ['great-britain.svg', 'GBR'], ['sri-lanka.svg', 'LKA']]) {
+  for (const [file, iso] of [['italy.svg', 'ITA'], ['australia.svg', 'AUS'], ['great-britain.svg', 'GBR'], ['sri-lanka.svg', 'LKA'], ['iceland.svg', 'ISL'], ['madagascar.svg', 'MDG'], ['usa.svg', 'USA']]) {
     const feat = data.features.find((x) => x.properties.ADM0_A3 === iso);
     const g = feat.geometry;
     const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dft, sortByAmplitude, topCircles, evaluate, reconstruct, epicycleChain, signedFrequency } from '../src/fourier/dft.js';
+import { dft, sortByAmplitude, topCircles, evaluate, reconstruct, epicycleChain, signedFrequency, approximationError } from '../src/fourier/dft.js';
 import { resampleClosed } from '../src/fourier/resample.js';
 
 const circle = (n, r = 1, cx = 0, cy = 0) =>
@@ -132,5 +132,40 @@ describe('epicycleChain', () => {
     expect(chain).toHaveLength(11);
     expect(chain.at(-1).x).toBeCloseTo(tip.x, 12);
     expect(chain.at(-1).y).toBeCloseTo(tip.y, 12);
+  });
+});
+
+describe('approximationError', () => {
+  const pts = resampleClosed([{ x: 0, y: 0 }, { x: 4, y: 1 }, { x: 3, y: 5 }, { x: -1, y: 3 }], 128);
+  const sorted = sortByAmplitude(dft(pts));
+  const centre = sorted[0];
+  const direct = (k) => {
+    const approx = reconstruct(topCircles(sorted, k), pts.length);
+    let err = 0;
+    let norm = 0;
+    pts.forEach((p, i) => {
+      err += (p.x - approx[i].x) ** 2 + (p.y - approx[i].y) ** 2;
+      norm += (p.x - centre.re) ** 2 + (p.y - centre.im) ** 2;
+    });
+    return Math.sqrt(err / norm);
+  };
+
+  it('matches the error measured point by point (Parseval)', () => {
+    for (const k of [1, 2, 5, 16, 50]) expect(approximationError(sorted, k)).toBeCloseTo(direct(k), 9);
+  });
+  it('is 0 with every circle and never increases with more circles', () => {
+    expect(approximationError(sorted, 1000)).toBeCloseTo(0, 12);
+    let prev = 1;
+    for (const k of [0, 1, 2, 4, 8, 16, 32, 64, 127]) {
+      const e = approximationError(sorted, k);
+      expect(e).toBeLessThanOrEqual(prev + 1e-12);
+      prev = e;
+    }
+    expect(approximationError(sorted, 0)).toBeCloseTo(1, 12);
+  });
+  it('a pure circle is exact with one circle, and a single point has no error', () => {
+    const c = sortByAmplitude(dft(Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * Math.PI / 8), y: Math.sin(i * Math.PI / 8) }))));
+    expect(approximationError(c, 1)).toBeCloseTo(0, 12);
+    expect(approximationError(sortByAmplitude(dft([{ x: 1, y: 1 }])), 3)).toBe(0);
   });
 });

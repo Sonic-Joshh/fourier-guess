@@ -5,9 +5,9 @@
  */
 import { CONFIG } from '../config.js';
 import { IMAGES, getImage, sortedCoefficients } from '../data/images.js';
-import { topCircles } from '../fourier/dft.js';
+import { topCircles, approximationError } from '../fourier/dft.js';
 import { EpicycleRenderer } from '../render/epicycles.js';
-import { sfx, setMuted, isMuted } from '../audio/sfx.js';
+import { sfx, setMuted, isMuted, penTone } from '../audio/sfx.js';
 import * as G from '../game/state.js';
 import { pickRounds } from '../game/rounds.js';
 import { addPlayer, renamePlayer, removePlayer } from '../game/players.js';
@@ -15,6 +15,8 @@ import { pointsForStage, standings } from '../game/scoring.js';
 import { load, save, clear } from '../game/storage.js';
 import { h, esc } from './dom.js';
 import { showHowItWorks } from './howto.js';
+import { formulaHtml, termsHtml } from './maths.js';
+import { HostLink } from './hostlink.js';
 
 const KEY = CONFIG.storageKey;
 
@@ -37,8 +39,11 @@ let rafId = 0;
 let lastTime = 0;
 let timerLeft = CONFIG.timer.secondsPerStage;
 let lastTick = -1;
-let screenCleanup = null;
 let modalOpen = false;
+let peeking = false;
+/** true once the revealed outline has closed and the answer is on screen */
+let answerShown = false;
+const host = new HostLink((msg) => onHostCommand(msg));
 
 function persist() {
   save(KEY, store);
@@ -48,7 +53,7 @@ function restore() {
   const saved = load(KEY);
   if (!saved) return;
   const game = G.validateState(saved.game);
-  // drop rounds whose image no longer exists (e.g. images.json was edited)
+  // drop a saved game whose pictures no longer exist (e.g. images.json was edited)
   if (game && game.rounds.every((id) => getImage(id))) store.game = game;
   if (Array.isArray(saved.setupPlayers)) store.setupPlayers = saved.setupPlayers.filter((p) => p && p.id && p.name);
   if (saved.settings) store.settings = { ...store.settings, ...saved.settings };
@@ -56,24 +61,30 @@ function restore() {
 
 export function startApp(el) {
   root = el;
+  // the old 8-round default becomes the new 10-round default
   restore();
   setMuted(store.settings.muted);
   window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKeyUp);
   window.addEventListener('resize', () => renderer?.resize());
-  window.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
-  window.addEventListener('keydown', () => sfx.unlock(), { once: true });
-  // Never let one bad frame or handler kill the show: log and carry on.
+  // Safari and Chrome only allow sound after a user gesture: unlock on the first one.
+  const unlock = () => sfx.unlock();
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+  window.addEventListener('touchend', unlock, { once: true });
+  // Never let one bad frame or handler stop the show: log and carry on.
   window.addEventListener('error', (e) => console.error('[fourier-guess]', e.error ?? e.message));
   route();
 }
 
 function route() {
-  screenCleanup?.();
-  screenCleanup = null;
+  closeModal();
+  penTone(null);
   const { phase } = store.game;
   if (phase === 'playing') showGame();
   else if (phase === 'final') showFinal();
   else showSetup();
+  host.send(hostSnapshot());
 }
 
 /* ------------------------------------------------------------------ animation */
@@ -101,40 +112,38 @@ function showSetup() {
   const rounds = Math.min(store.settings.rounds, imagesCount);
   root.innerHTML = `
     <canvas class="bg-canvas"></canvas>
-    <div class="screen">
-      <div class="center-panel">
-        <div class="title">
-          ${logoSlot()}
-          <div>
-            <h1>Fourier <span>Guess</span></h1>
-            <div class="small">${esc(CONFIG.eventName)} · ${esc(CONFIG.tagline)}</div>
-          </div>
-        </div>
-        <p class="subtitle">Spinning circles draw a hidden picture. Guess it with as few circles as you can.</p>
-        <form class="row" id="add-form" autocomplete="off">
-          <input type="text" id="name" placeholder="Player name, then Enter" maxlength="24" aria-label="Player name" />
-          <button class="primary" type="submit">Add player</button>
+    <div class="page">
+      <div class="col">
+        <div class="brand">${logoSlot()}<span>${esc(CONFIG.eventName)} · ${esc(CONFIG.tagline)}</span></div>
+        <h1 class="title">Guess the<br><em>drawing</em></h1>
+        <p class="lede">Circles spinning on circles trace a hidden picture. We start with two. Each stage adds more and the picture sharpens. Shout the answer first, with as few circles as you can.</p>
+        <div class="eq">${formulaHtml('N')}</div>
+      </div>
+      <div class="col panel">
+        <h2>Players</h2>
+        <form class="field" id="add-form" autocomplete="off">
+          <input type="text" id="name" placeholder="Name, then Enter" maxlength="24" aria-label="Player name" />
+          <button class="solid" type="submit">Add</button>
         </form>
         <div class="error" id="err"></div>
-        <ul class="player-list" id="plist"></ul>
-        <div class="row spread">
-          <label class="row">Rounds <input type="number" id="rounds" min="1" max="${imagesCount}" value="${rounds}" /></label>
-          <label class="row"><input type="checkbox" id="timer" ${store.settings.timerOn ? 'checked' : ''}/> ${CONFIG.timer.secondsPerStage}s timer per stage</label>
-          <span class="small">${imagesCount} pictures available</span>
+        <ul class="players" id="plist"></ul>
+        <div class="opts">
+          <label>Rounds <input type="number" id="rounds" min="1" max="${imagesCount}" value="${rounds}" /></label>
+          <label><input type="checkbox" id="timer" ${store.settings.timerOn ? 'checked' : ''}/> ${CONFIG.timer.secondsPerStage} s timer per stage</label>
         </div>
-        <div class="big-actions">
-          <button class="primary" id="start">Start game ▶</button>
+        <div class="actions">
+          <button class="solid" id="start">Start game</button>
           <button id="howto">How it works</button>
         </div>
-        <p class="small">Tip: press <kbd>F</kbd> for fullscreen. During the game press <kbd>Esc</kbd> for the menu.</p>
+        <p class="small">${imagesCount} pictures. Press <kbd>F</kbd> for fullscreen, <kbd>Esc</kbd> for the menu during a game.</p>
       </div>
     </div>`;
 
-  const bg = new EpicycleRenderer(root.querySelector('.bg-canvas'), { loopSeconds: 14, scale: 0.4 });
+  const bg = new EpicycleRenderer(root.querySelector('.bg-canvas'), { loopSeconds: 14, scale: 0.4, centerX: 0.3, centerY: 0.52 });
   let bgIndex = Math.floor(Math.random() * IMAGES.length);
   const showBg = () => {
     if (!IMAGES.length) return;
-    bg.setCoefficients(topCircles(sortedCoefficients(IMAGES[bgIndex % IMAGES.length].id), 120));
+    bg.setCoefficients(topCircles(sortedCoefficients(IMAGES[bgIndex % IMAGES.length].id), 90), { grow: false });
     bgIndex++;
   };
   showBg();
@@ -151,9 +160,9 @@ function showSetup() {
   const renderList = () => {
     list.innerHTML = store.setupPlayers
       .map(
-        (p, i) => `<li data-id="${p.id}"><span class="num">${i + 1}</span>
+        (p, i) => `<li data-id="${esc(p.id)}"><span class="num">${i + 1}</span>
           <input type="text" value="${esc(p.name)}" maxlength="24" aria-label="Rename player ${i + 1}" />
-          <button title="Remove" aria-label="Remove ${esc(p.name)}">✕</button></li>`,
+          <button title="Remove" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></li>`,
       )
       .join('');
   };
@@ -176,8 +185,7 @@ function showSetup() {
   list.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
-    const id = btn.closest('li').dataset.id;
-    store.setupPlayers = removePlayer(store.setupPlayers, id);
+    store.setupPlayers = removePlayer(store.setupPlayers, btn.closest('li').dataset.id);
     persist();
     renderList();
   });
@@ -216,7 +224,7 @@ function showSetup() {
 }
 
 function newGame() {
-  const rounds = pickRounds(IMAGES, store.settings.rounds, { progressive: CONFIG.progressiveDifficulty });
+  const rounds = pickRounds(IMAGES, store.settings.rounds, { plan: CONFIG.roundPlan, progressive: CONFIG.progressiveDifficulty });
   store.game = G.startGame(store.game, store.setupPlayers, rounds);
   persist();
   route();
@@ -231,43 +239,57 @@ function stagesFor(imageId) {
 function showGame() {
   root.innerHTML = `
     <div class="game">
-      <header class="topbar">
+      <header class="top">
         <div class="brand">${logoSlot()}<span>${esc(CONFIG.eventName)}</span></div>
-        <div class="round-info" id="round-info"></div>
+        <div class="round" id="round"></div>
+        <span class="spacer"></span>
         <div class="timer hidden" id="timer"></div>
-        <div class="circles-count" id="count"></div>
       </header>
       <main class="stage">
         <canvas id="canvas" aria-label="Fourier drawing"></canvas>
+        <div class="timebar hidden" id="timebar"><i></i></div>
+        <section class="maths" id="maths">
+          <div id="formula"></div>
+          <div id="terms"></div>
+          <div class="pen-t" id="pen-t"></div>
+        </section>
+        <div class="nblock">
+          <div class="n" id="n"></div>
+          <div class="err" id="err"></div>
+          <div class="ladder" id="ladder"></div>
+          <div class="worth" id="worth"></div>
+        </div>
         <div id="answer"></div>
-        <div class="paused-badge hidden" id="paused">PAUSED</div>
-        <div class="stage-track" id="track"></div>
+        <div class="paused hidden" id="paused">paused</div>
+        <div class="peek hidden" id="peek"></div>
       </main>
-      <aside class="sidebar">
-        <h2>Scoreboard</h2>
-        <p class="hint" id="award-hint"></p>
+      <aside class="board">
+        <h2>Scores</h2>
+        <p class="hint" id="hint"></p>
         <div id="players"></div>
       </aside>
       <footer class="controls">
-        <button class="primary" data-act="next"><kbd>Space</kbd>More circles</button>
-        <button data-act="reveal"><kbd>R</kbd>Reveal</button>
-        <button data-act="round" id="next-round"><kbd>Enter</kbd>Next round</button>
-        <button data-act="undo"><kbd>U</kbd>Undo</button>
-        <span class="sep"></span>
-        <button data-act="pause" id="btn-pause"><kbd>P</kbd>Pause</button>
-        <button data-act="redraw"><kbd>D</kbd>Redraw</button>
-        <button data-act="circles" id="btn-circles"><kbd>C</kbd>Circles</button>
-        <label title="Speed (+ / −)">Speed <input type="range" id="speed" min="${CONFIG.speed.min}" max="${CONFIG.speed.max}" step="0.25" value="${store.settings.speed}" /></label>
-        <button data-act="timer" id="btn-timer"><kbd>T</kbd>Timer</button>
-        <button data-act="mute" id="btn-mute"><kbd>M</kbd>Sound</button>
-        <button data-act="fullscreen"><kbd>F</kbd>Fullscreen</button>
-        <button data-act="menu"><kbd>Esc</kbd>Menu</button>
+        <button class="solid" data-act="next">More circles<span class="key">space</span></button>
+        <button data-act="round" id="next-round">Next round<span class="key">enter</span></button>
+        <span class="gap"></span>
+        <button data-act="pause" id="btn-pause">Pause<span class="key">P</span></button>
+        <button data-act="circles" id="btn-circles">Circles<span class="key">C</span></button>
+        <label>Speed <input type="range" id="speed" min="${CONFIG.speed.min}" max="${CONFIG.speed.max}" step="0.25" value="${store.settings.speed}" /></label>
+        <button data-act="timer" id="btn-timer">Timer<span class="key">T</span></button>
+        <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
+        <button data-act="fullscreen">Fullscreen<span class="key">F</span></button>
+        <button data-act="host">Host screen<span class="key">V</span></button>
+        <button data-act="menu">Menu<span class="key">esc</span></button>
       </footer>
     </div>`;
 
   renderer = new EpicycleRenderer(root.querySelector('#canvas'), { loopSeconds: CONFIG.loopSeconds });
   renderer.speed = store.settings.speed;
   renderer.showCircles = store.settings.showCircles;
+  renderer.onClosed = () => showAnswer(true);
+  renderer.onPen = (rel) => {
+    if (CONFIG.drawingTone && !modalOpen) penTone(rel);
+  };
 
   root.querySelector('.controls').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-act]');
@@ -279,99 +301,142 @@ function showGame() {
     if (b) doAward(b.dataset.id);
   });
 
-  loadStage({ restart: true, instantReveal: store.game.revealed });
+  loadStage({ instant: store.game.revealed });
   updateAll();
+  const penT = root.querySelector('#pen-t');
   startLoop((dt) => {
     renderer.frame(dt);
     tickTimer(dt);
+    penT.textContent = `t = ${(renderer.progress % 1).toFixed(3)}`;
   });
 }
 
 /** Point the renderer at the current stage (or the full reveal). */
-function loadStage({ restart = true, instantReveal = false } = {}) {
+function loadStage({ instant = false } = {}) {
   const { rounds, roundIndex, stageIndex, revealed } = store.game;
   const id = rounds[roundIndex];
   const sorted = sortedCoefficients(id);
+  answerShown = false;
   if (revealed) {
-    renderer.setCoefficients(topCircles(sorted, CONFIG.revealCircles), { restart, speedBoost: 2.5 });
-    renderer.setFill(true);
-    renderer.setLayout({ scale: 0.34, centerY: 0.6 }); // make room for the answer above
-    if (instantReveal) renderer.progress = 1;
+    renderer.setLayout({ scale: 0.32, centerX: 0.6, centerY: 0.58 });
+    renderer.setCoefficients(topCircles(sorted, CONFIG.revealCircles), { reveal: true, grow: false, instant, speedBoost: 2.2 });
+    if (instant) answerShown = true;
   } else {
-    renderer.setCoefficients(topCircles(sorted, stagesFor(id)[stageIndex]), { restart });
-    renderer.setFill(false);
-    renderer.setLayout({ scale: 0.42, centerY: 0.48 });
+    renderer.setLayout({ scale: 0.38, centerX: 0.6, centerY: 0.5 });
+    renderer.setCoefficients(topCircles(sorted, stagesFor(id)[stageIndex]), { grow: true, instant });
   }
   timerLeft = CONFIG.timer.secondsPerStage;
   lastTick = -1;
 }
 
+/** Called when the revealed outline closes: show the answer with a pop. */
+function showAnswer(withSound) {
+  answerShown = true;
+  if (withSound) sfx.pop();
+  updateAll();
+}
+
+function circlesNow() {
+  const g = store.game;
+  const id = g.rounds[g.roundIndex];
+  return g.revealed ? Math.min(CONFIG.revealCircles, sortedCoefficients(id).length - 1) : stagesFor(id)[g.stageIndex];
+}
+
+let lastN = null;
 function updateAll() {
   const g = store.game;
+  if (g.phase !== 'playing') return;
   const id = g.rounds[g.roundIndex];
   const img = getImage(id);
   const stages = stagesFor(id);
-  const circles = g.revealed ? Math.min(CONFIG.revealCircles, sortedCoefficients(id).length - 1) : stages[g.stageIndex];
+  const circles = circlesNow();
+  const sorted = sortedCoefficients(id);
   const $ = (sel) => root.querySelector(sel);
+  if (!$('#round')) return;
 
-  $('#round-info').innerHTML = `Round <b>${g.roundIndex + 1}</b> / ${g.rounds.length} · <span class="cat">${esc(img?.category ?? '')}</span>`;
-  $('#count').textContent = g.revealed ? `Full detail · ${circles} circles` : `Circles: ${circles}`;
-  $('#track').classList.toggle('hidden', g.revealed);
-  $('#track').innerHTML = stages
-    .map((n, i) => {
-      const cls = g.revealed ? 'done' : i < g.stageIndex ? 'done' : i === g.stageIndex ? 'current' : '';
-      return `<div class="pill ${cls}">${n}<small>${pointsForStage(i, CONFIG.points)} pts</small></div>`;
-    })
+  $('#round').innerHTML = `Round ${g.roundIndex + 1} of ${g.rounds.length} <i>· ${esc(img?.category ?? '')}</i>`;
+  $('#formula').innerHTML = formulaHtml(circles);
+  $('#terms').innerHTML = termsHtml(topCircles(sorted, circles));
+  const err = approximationError(sorted, circles) * 100;
+  $('#n').innerHTML = `N = <b class="${lastN !== circles ? 'bump' : ''}">${circles}</b>${g.revealed ? '<small>full detail</small>' : ''}`;
+  lastN = circles;
+  $('#err').textContent = `approximation error = ${err.toFixed(2)}%`;
+  $('#ladder').innerHTML = stages
+    .map((n, i) => `<span class="${g.revealed || i < g.stageIndex ? 'past' : i === g.stageIndex ? 'now' : ''}">${n}</span>`)
     .join('');
+  $('#worth').innerHTML = g.revealed ? '' : `a correct guess now is worth <b>${pointsForStage(g.stageIndex, CONFIG.points)}</b> points`;
 
   const winner = g.players.find((p) => p.id === g.roundWinner);
   const last = g.history[g.history.length - 1];
-  $('#answer').innerHTML = g.revealed
-    ? `<div class="answer"><div class="name">${esc(img?.answer ?? '')}</div>
-        <div class="who">${winner ? `<b>${esc(winner.name)}</b> got it with ${stages[last?.stage ?? 0]} circles · +${last?.points ?? 0}` : 'Nobody got this one'}</div></div>`
-    : '';
+  $('#answer').innerHTML =
+    g.revealed && answerShown
+      ? `<div class="answer"><div class="name">${esc(img?.answer ?? '')}</div>
+          <div class="who">${winner ? `<b>${esc(winner.name)}</b> got it with ${stages[last?.stage ?? 0]} circles · +${last?.points ?? 0}` : 'Nobody got this one'}</div></div>`
+      : '';
 
-  $('#award-hint').innerHTML = g.roundWinner
-    ? 'Round won. <kbd>Enter</kbd> for the next round.'
-    : `First correct shout? Click the name or press their number. Worth <b>${pointsForStage(g.stageIndex, CONFIG.points)}</b> now.`;
+  $('#hint').innerHTML = g.roundWinner
+    ? 'Round won. Press <kbd>enter</kbd> for the next round.'
+    : g.revealed
+      ? 'Press <kbd>enter</kbd> for the next round.'
+      : 'First correct shout? Click the name or press their number.';
   const ranked = standings(g.players);
   const rankOf = new Map(ranked.map((p) => [p.id, p.rank]));
   $('#players').innerHTML = g.players
     .map((p, i) => {
       const key = i < 9 ? i + 1 : i === 9 ? 0 : '';
-      return `<button class="player-btn ${p.id === g.roundWinner ? 'winner' : ''}" data-id="${p.id}" ${g.roundWinner ? 'disabled' : ''}>
-        <kbd>${key}</kbd><span>${esc(p.name)} ${rankOf.get(p.id) === 1 && p.score > 0 ? '👑' : ''}</span><span class="score">${p.score}</span></button>`;
+      const lead = rankOf.get(p.id) === 1 && p.score > 0;
+      return `<button class="row-player ${p.id === g.roundWinner ? 'won' : ''} ${lead ? 'lead' : ''}" data-id="${esc(p.id)}" ${g.roundWinner ? 'disabled' : ''}>
+        <span class="k">${key}</span><span>${esc(p.name)}</span><span class="sc">${p.score}</span></button>`;
     })
     .join('');
 
-  $('#next-round').innerHTML = g.roundIndex >= g.rounds.length - 1 ? '<kbd>Enter</kbd>Finish' : '<kbd>Enter</kbd>Next round';
+  $('#next-round').innerHTML = g.roundIndex >= g.rounds.length - 1 ? 'Finish<span class="key">enter</span>' : 'Next round<span class="key">enter</span>';
   $('#btn-pause').classList.toggle('on', renderer.paused);
   $('#paused').classList.toggle('hidden', !renderer.paused);
   $('#btn-circles').classList.toggle('on', store.settings.showCircles);
   $('#btn-timer').classList.toggle('on', store.settings.timerOn);
-  $('#btn-mute').innerHTML = `<kbd>M</kbd>${store.settings.muted ? 'Muted' : 'Sound'}`;
+  $('#btn-mute').innerHTML = `${store.settings.muted ? 'Muted' : 'Sound'}<span class="key">M</span>`;
   $('#btn-mute').classList.toggle('on', !store.settings.muted);
-  $('#timer').classList.toggle('hidden', !store.settings.timerOn || g.revealed);
+  const timerVisible = store.settings.timerOn && !g.revealed;
+  $('#timer').classList.toggle('hidden', !timerVisible);
+  $('#timebar').classList.toggle('hidden', !timerVisible);
+  $('#peek').classList.toggle('hidden', !peeking);
+  $('#peek').textContent = peeking ? `answer: ${img?.answer ?? ''}` : '';
   renderTimer();
+  host.send(hostSnapshot());
 }
 
 function renderTimer() {
   const el = root.querySelector('#timer');
   if (!el) return;
   const s = Math.max(0, Math.ceil(timerLeft));
-  el.textContent = s > 0 ? `${s}s` : "Time's up";
-  el.classList.toggle('low', s <= 5);
+  el.textContent = `${s}`;
+  const low = s <= 5;
+  el.classList.toggle('low', low);
+  const bar = root.querySelector('#timebar');
+  bar.classList.toggle('low', low);
+  bar.firstElementChild.style.transform = `scaleX(${Math.max(0, timerLeft / CONFIG.timer.secondsPerStage)})`;
 }
 
+/**
+ * Countdown per stage. When it runs out: add circles, or after the last stage reveal the answer
+ * (nobody scores). It never starts the next round by itself.
+ */
 function tickTimer(dt) {
-  if (!store.settings.timerOn || store.game.revealed || renderer.paused || modalOpen || timerLeft <= 0) return;
+  const g = store.game;
+  if (!store.settings.timerOn || g.revealed || renderer.paused || modalOpen || renderer.grow < 1) return;
   timerLeft -= dt;
+  renderTimer();
   const s = Math.ceil(timerLeft);
   if (s !== lastTick) {
     lastTick = s;
-    if (s <= 0) sfx.timeUp();
-    else if (s <= 5) sfx.tick();
-    renderTimer();
+    if (s > 0 && s <= 5) sfx.tick();
+  }
+  if (timerLeft <= 0) {
+    sfx.timeUp();
+    const stages = stagesFor(g.rounds[g.roundIndex]);
+    if (g.stageIndex < stages.length - 1) act('next');
+    else act('reveal');
   }
 }
 
@@ -393,24 +458,26 @@ function commit(next, after) {
 }
 
 function doAward(playerId) {
+  if (store.game.phase !== 'playing') return;
   if (commit(G.award(store.game, playerId, CONFIG.points))) {
     sfx.award();
-    loadStage({ restart: true });
+    loadStage();
     updateAll();
-    root.querySelector(`.player-btn[data-id="${playerId}"]`)?.classList.add('flash');
+    root.querySelector(`.row-player[data-id="${CSS.escape(playerId)}"]`)?.classList.add('flash');
   }
 }
 
 function act(name) {
   const g = store.game;
+  if (g.phase !== 'playing' && !['mute', 'fullscreen', 'menu', 'host'].includes(name)) return;
   switch (name) {
     case 'next': {
       const stages = stagesFor(g.rounds[g.roundIndex]);
       if (g.revealed) return toast('Already revealed. Press Enter for the next round.');
-      if (g.stageIndex >= stages.length - 1) return toast('Last stage. Press R to reveal.');
+      if (g.stageIndex >= stages.length - 1) return toast('That was the last stage. Press R to reveal.');
       commit(G.nextStage(g, stages.length), () => {
         sfx.stage();
-        loadStage({ restart: true });
+        loadStage();
         updateAll();
       });
       break;
@@ -418,7 +485,7 @@ function act(name) {
     case 'reveal':
       commit(G.reveal(g), () => {
         sfx.reveal();
-        loadStage({ restart: true });
+        loadStage();
         updateAll();
       });
       break;
@@ -427,7 +494,7 @@ function act(name) {
       commit(G.nextRound(g), () => {
         sfx.click();
         if (store.game.phase === 'final') return route();
-        loadStage({ restart: true });
+        loadStage();
         updateAll();
       });
       break;
@@ -437,8 +504,8 @@ function act(name) {
       const who = g.players.find((p) => p.id === last.playerId)?.name ?? 'player';
       commit(G.undoAward(g), () => {
         sfx.undo();
-        toast(`Removed ${last.points} points from ${who}`);
-        loadStage({ restart: true });
+        toast(`Took back ${last.points} points from ${who}`);
+        loadStage();
         updateAll();
       });
       break;
@@ -449,6 +516,7 @@ function act(name) {
       break;
     case 'redraw':
       renderer.restart();
+      answerShown = !store.game.revealed ? false : answerShown;
       break;
     case 'circles':
       store.settings.showCircles = !store.settings.showCircles;
@@ -470,6 +538,9 @@ function act(name) {
     case 'fullscreen':
       toggleFullscreen();
       break;
+    case 'host':
+      if (!host.open()) toast('The browser blocked the host window. Allow pop-ups for this page.');
+      break;
     case 'menu':
       openMenu();
       break;
@@ -477,33 +548,60 @@ function act(name) {
   }
 }
 
+/* ------------------------------------------------------------------ host screen link */
+
+function hostSnapshot() {
+  const g = store.game;
+  if (g.phase !== 'playing') return { phase: g.phase, players: standings(g.players) };
+  const id = g.rounds[g.roundIndex];
+  const img = getImage(id);
+  const next = getImage(g.rounds[g.roundIndex + 1]);
+  return {
+    phase: 'playing',
+    round: g.roundIndex + 1,
+    rounds: g.rounds.length,
+    answer: img?.answer ?? '',
+    category: img?.category ?? '',
+    nextAnswer: next?.answer ?? null,
+    circles: circlesNow(),
+    stage: g.stageIndex + 1,
+    stages: stagesFor(id).length,
+    worth: pointsForStage(g.stageIndex, CONFIG.points),
+    revealed: g.revealed,
+    winner: g.roundWinner,
+    paused: renderer?.paused ?? false,
+    players: g.players.map((p, i) => ({ id: p.id, name: p.name, score: p.score, key: i < 9 ? i + 1 : i === 9 ? 0 : '' })),
+  };
+}
+
+function onHostCommand(msg) {
+  if (msg.type === 'hello') return host.send(hostSnapshot());
+  if (msg.type === 'award') return doAward(msg.playerId);
+  if (msg.type === 'act' && ['next', 'reveal', 'round', 'undo', 'pause'].includes(msg.act)) act(msg.act);
+}
+
 /* ------------------------------------------------------------------ final screen */
 
 function showFinal() {
   const ranked = standings(store.game.players);
   const top = ranked.filter((p) => p.rank === 1);
-  const title = top.length > 1 ? `It's a tie!` : `${esc(top[0]?.name ?? '')} wins!`;
-  const medal = ['🥇', '🥈', '🥉'];
-  const podium = [ranked[1], ranked[0], ranked[2]]
-    .map((p) => p && `<div class="p${p.rank > 3 ? 3 : p.rank}"><div class="medal">${medal[Math.min(p.rank, 3) - 1]}</div><div class="nm">${esc(p.name)}</div><div class="sc">${p.score} pts</div></div>`)
-    .filter(Boolean)
-    .join('');
+  const title = top.length > 1 ? `It's a <em>tie</em>` : `<em>${esc(top[0]?.name ?? '')}</em> wins`;
   root.innerHTML = `
     <canvas class="bg-canvas"></canvas>
-    <div class="screen"><div class="center-panel">
-      <h1 class="winner-title">${title}</h1>
-      <div class="podium">${podium}</div>
-      <table class="standings">${ranked.map((p) => `<tr><td>${p.rank}.</td><td>${esc(p.name)}</td><td>${p.score}</td></tr>`).join('')}</table>
-      <div class="big-actions">
-        <button class="primary" id="again">Play again (same players)</button>
+    <div class="final"><div class="inner">
+      <h1>${title}</h1>
+      <p class="sub">${top.length > 1 ? top.map((p) => esc(p.name)).join(' and ') + ' share first place' : `${top[0]?.score ?? 0} points`}</p>
+      <table class="standings">${ranked.map((p) => `<tr class="${p.rank === 1 ? 'first' : ''}"><td>${p.rank}.</td><td>${esc(p.name)}</td><td>${p.score}</td></tr>`).join('')}</table>
+      <div class="actions">
+        <button class="solid" id="again">Play again, same players</button>
         <button id="change">Change players</button>
-        <button id="back">Back to last round</button>
+        <button id="back">Back to the last round</button>
       </div>
     </div></div>`;
   sfx.win();
-  const bg = new EpicycleRenderer(root.querySelector('.bg-canvas'), { loopSeconds: 10, scale: 0.4, color: '#ffe08a', glow: '255, 207, 90' });
-  const heart = IMAGES.find((i) => i.id === 'star') ?? IMAGES[0];
-  if (heart) bg.setCoefficients(topCircles(sortedCoefficients(heart.id), 60));
+  const bg = new EpicycleRenderer(root.querySelector('.bg-canvas'), { loopSeconds: 10, scale: 0.42, color: '#f2c14e', glow: '242, 193, 78' });
+  const star = IMAGES.find((i) => i.id === 'star') ?? IMAGES[0];
+  if (star) bg.setCoefficients(topCircles(sortedCoefficients(star.id), 60), { grow: false });
   renderer = bg;
   startLoop((dt) => bg.frame(dt));
   root.querySelector('#again').addEventListener('click', () => newGame());
@@ -524,6 +622,7 @@ function showFinal() {
 function openModal(html, onClick) {
   closeModal();
   modalOpen = true;
+  penTone(null);
   const ov = h(`<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`);
   ov.addEventListener('click', (e) => {
     if (e.target === ov) return closeModal();
@@ -545,7 +644,7 @@ function closeModal() {
 
 function confirmModal(text, okLabel, onOk) {
   openModal(
-    `<h2>Are you sure?</h2><p>${text}</p><div class="row"><button class="danger" data-m="ok">${okLabel}</button><button data-m="cancel">Cancel</button></div>`,
+    `<h2>Are you sure?</h2><p>${text}</p><div class="actions"><button class="solid danger" data-m="ok">${okLabel}</button><button data-m="cancel">Cancel</button></div>`,
     (m) => {
       closeModal();
       if (m === 'ok') onOk();
@@ -557,16 +656,21 @@ function openMenu() {
   const playing = store.game.phase === 'playing';
   openModal(
     `<h2>Menu</h2><div class="menu">
-      <button data-m="resume"><kbd>Esc</kbd>Back to the game</button>
-      <button data-m="howto"><kbd>H</kbd>How it works (for the audience)</button>
-      <button data-m="keys"><kbd>?</kbd>Keyboard shortcuts</button>
-      ${playing ? '<button data-m="end">End game now and show the winner</button>' : ''}
+      <button data-m="resume">Back to the game<span class="key">esc</span></button>
+      <button data-m="host">Open the host screen (answers)<span class="key">V</span></button>
+      <button data-m="howto">How it works, for the audience<span class="key">H</span></button>
+      <button data-m="keys">Keyboard shortcuts<span class="key">?</span></button>
+      ${playing ? '<button data-m="end">End the game now and show the winner</button>' : ''}
       <button data-m="restart">New game with the same players</button>
       <button data-m="setup">Change players (ends this game)</button>
-      <button class="danger" data-m="wipe">Admin: erase all saved data</button>
+      <button class="danger" data-m="wipe">Erase all saved data on this computer</button>
     </div>`,
     (m) => {
       if (m === 'resume') return closeModal();
+      if (m === 'host') {
+        closeModal();
+        return act('host');
+      }
       if (m === 'howto') return openHowTo();
       if (m === 'keys') return openKeys();
       if (m === 'end') {
@@ -598,44 +702,47 @@ function openMenu() {
 
 function openKeys() {
   const rows = [
-    ['Space / →', 'More circles (next stage)'],
-    ['R', 'Reveal the answer'],
+    ['space', 'More circles (next stage)'],
     ['1 … 9, 0', 'Award the round to player 1 … 10'],
+    ['enter', 'Next round (after the reveal)'],
+    ['R', 'Reveal the answer now'],
     ['U', 'Undo the last award'],
-    ['Enter', 'Next round'],
-    ['P', 'Pause / resume the drawing'],
+    ['V', 'Open the host screen with the answers (second window)'],
+    ['hold A', 'Peek at the answer in the corner. The audience sees it on a mirrored projector!'],
+    ['P', 'Pause or resume the drawing'],
     ['D', 'Redraw from the start'],
-    ['C', 'Show / hide circles'],
+    ['C', 'Show or hide the circles'],
     ['+ / −', 'Faster / slower'],
-    ['T', 'Timer on / off'],
-    ['M', 'Mute'],
+    ['T', 'Timer on or off'],
+    ['M', 'Sound on or off'],
     ['F', 'Fullscreen'],
     ['H', 'How it works'],
-    ['Esc', 'Menu'],
+    ['esc', 'Menu'],
   ];
   openModal(
     `<h2>Keyboard shortcuts</h2><div class="keys">${rows.map(([k, v]) => `<kbd>${k}</kbd><span>${v}</span>`).join('')}</div>
-     <p class="row"><button data-m="close">Close</button></p>`,
+     <p class="actions"><button class="solid" data-m="close">Close</button></p>`,
     () => closeModal(),
   );
 }
 
 function openHowTo() {
   const ov = openModal('', () => closeModal());
+  ov.querySelector('.modal').style.width = 'min(1040px, 94vw)';
   const stop = showHowItWorks(ov.querySelector('.modal'), () => closeModal());
   ov.addEventListener('close', stop);
-  ov.querySelector('.modal').style.width = 'min(1000px, 94vw)';
 }
 
 /* ------------------------------------------------------------------ helpers */
 
 function logoSlot() {
-  return `<div class="logo-slot">${CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.eventName)} logo" />` : 'LOGO'}</div>`;
+  return `<div class="logo-slot">${CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.eventName)} logo" />` : 'logo'}</div>`;
 }
 
 function toggleMute() {
   store.settings.muted = !store.settings.muted;
   setMuted(store.settings.muted);
+  if (store.settings.muted) penTone(null);
   persist();
   if (!isMuted()) sfx.click();
 }
@@ -651,7 +758,14 @@ function toast(msg) {
   const t = h(`<div class="toast">${esc(msg)}</div>`);
   document.body.appendChild(t);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 2200);
+  toastTimer = setTimeout(() => t.remove(), 2400);
+}
+
+function onKeyUp(e) {
+  if (e.key.toLowerCase() === 'a' && peeking) {
+    peeking = false;
+    updateAll();
+  }
 }
 
 function onKey(e) {
@@ -661,8 +775,9 @@ function onKey(e) {
     else if (store.game.phase === 'playing') openMenu();
     return;
   }
-  if (typing || e.ctrlKey || e.metaKey || e.altKey) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && store.game.phase === 'playing' && !typing) {
+  if (typing || e.altKey) return;
+  if (e.ctrlKey || e.metaKey) {
+    if (e.key.toLowerCase() === 'z' && store.game.phase === 'playing') {
       e.preventDefault();
       act('undo');
     }
@@ -672,12 +787,20 @@ function onKey(e) {
   if (k === 'f') return toggleFullscreen();
   if (k === 'm') {
     toggleMute();
-    if (store.game.phase === 'playing') updateAll();
+    updateAll();
     return;
   }
+  if (k === 'v') return act('host');
   if (k === 'h') return modalOpen ? closeModal() : openHowTo();
   if (modalOpen) return;
   if (store.game.phase !== 'playing') return;
+  if (k === 'a') {
+    if (!peeking && !e.repeat) {
+      peeking = true;
+      updateAll();
+    }
+    return;
+  }
   if (/^[0-9]$/.test(k)) {
     const i = k === '0' ? 9 : Number(k) - 1;
     const p = store.game.players[i];

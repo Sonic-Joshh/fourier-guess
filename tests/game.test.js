@@ -71,6 +71,29 @@ describe('pickRounds', () => {
     expect(pickRounds(imgs, 0)).toEqual([]);
     expect(pickRounds(imgs, -2)).toEqual([]);
   });
+  it('follows a difficulty plan and never repeats', () => {
+    const lib = [];
+    for (let d = 1; d <= 4; d++) for (let i = 0; i < 4; i++) lib.push({ id: `d${d}-${i}`, difficulty: d });
+    for (let seed = 1; seed < 30; seed++) {
+      const r = pickRounds(lib, 10, { plan: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4], rng: seeded(seed) });
+      expect(r.map((id) => Number(id[1]))).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 4, 4]);
+      expect(new Set(r).size).toBe(10);
+    }
+  });
+  it('falls back to the nearest difficulty when a level runs out', () => {
+    const lib = [{ id: 'a', difficulty: 1 }, { id: 'b', difficulty: 2 }, { id: 'c', difficulty: 2 }, { id: 'd', difficulty: 3 }];
+    const r = pickRounds(lib, 4, { plan: [1, 1, 4, 4], rng: seeded(2) });
+    expect(new Set(r).size).toBe(4);
+    expect(r[0]).toBe('a');
+    expect(['d']).toContain(r[2]);
+  });
+  it('a shorter game still ends on the hardest level', () => {
+    const lib = [];
+    for (let d = 1; d <= 4; d++) for (let i = 0; i < 3; i++) lib.push({ id: `d${d}-${i}`, difficulty: d });
+    const r = pickRounds(lib, 5, { plan: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4], rng: seeded(9) });
+    expect(Number(r.at(-1)[1])).toBe(4);
+    expect(Number(r[0][1])).toBe(1);
+  });
   it('shuffle keeps every item', () => {
     expect(shuffle([1, 2, 3, 4], seeded(5)).sort()).toEqual([1, 2, 3, 4]);
   });
