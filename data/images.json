@@ -1,0 +1,125 @@
+{
+  "$comment": "One entry per image. file = SVG in data/images/. difficulty 1 (easy) to 3 (hard) sets round order. Optional stages = circles per stage, overriding config.js. Run `npm run images` after editing.",
+  "images": [
+    {
+      "id": "heart",
+      "answer": "Heart",
+      "category": "Shape",
+      "difficulty": 1,
+      "file": "heart.svg"
+    },
+    {
+      "id": "star",
+      "answer": "Star",
+      "category": "Shape",
+      "difficulty": 1,
+      "file": "star.svg"
+    },
+    {
+      "id": "pi",
+      "answer": "Pi (π)",
+      "category": "Maths symbol",
+      "difficulty": 1,
+      "file": "pi.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "infinity",
+      "answer": "Infinity (∞)",
+      "category": "Maths symbol",
+      "difficulty": 1,
+      "file": "infinity.svg"
+    },
+    {
+      "id": "light-bulb",
+      "answer": "Light bulb",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "light-bulb.svg"
+    },
+    {
+      "id": "sigma",
+      "answer": "Sigma (Σ)",
+      "category": "Maths symbol",
+      "difficulty": 2,
+      "file": "sigma.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "sqrt",
+      "answer": "Square root (√)",
+      "category": "Maths symbol",
+      "difficulty": 2,
+      "file": "sqrt.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "eiffel",
+      "answer": "Eiffel Tower",
+      "category": "Landmark",
+      "difficulty": 2,
+      "file": "eiffel.svg"
+    },
+    {
+      "id": "italy",
+      "answer": "Italy",
+      "category": "Country",
+      "difficulty": 2,
+      "file": "italy.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "fish",
+      "answer": "Fish",
+      "category": "Maths curve",
+      "difficulty": 2,
+      "file": "fish.svg"
+    },
+    {
+      "id": "integral",
+      "answer": "Integral (∫)",
+      "category": "Maths symbol",
+      "difficulty": 2,
+      "file": "integral.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "taj-mahal",
+      "answer": "Taj Mahal",
+      "category": "Landmark",
+      "difficulty": 3,
+      "file": "taj-mahal.svg"
+    },
+    {
+      "id": "australia",
+      "answer": "Australia",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "australia.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "great-britain",
+      "answer": "Great Britain",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "great-britain.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "lambda",
+      "answer": "Lambda (λ)",
+      "category": "Maths symbol",
+      "difficulty": 3,
+      "file": "lambda.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "butterfly",
+      "answer": "Butterfly",
+      "category": "Maths curve",
+      "difficulty": 3,
+      "file": "butterfly.svg"
+    }
+  ]
+}
