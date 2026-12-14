@@ -46,16 +46,17 @@ function tone(freq, start, dur, { type = 'sine', gain = 0.18 } = {}) {
  * Drawing tone: a soft sine whose pitch follows the pen's speed (fast pen = higher note),
  * like the Fourier drawing reels. Call with null to fade it out.
  * @param {number|null} relSpeed pen speed divided by its average speed
+ * @param {number} [level] 0..1 loudness (1 on the first pass, lower while retracing)
  */
-export function penTone(relSpeed) {
+export function penTone(relSpeed, level = 1) {
   const a = ctx; // never create the context here: only a user gesture may do that
   if (!a || a.state !== 'running') return;
   if (relSpeed == null || muted) {
     if (pen) {
-      pen.gain.gain.setTargetAtTime(0, a.currentTime, 0.06);
+      pen.gain.gain.setTargetAtTime(0, a.currentTime, 0.15);
       const p = pen;
       pen = null;
-      setTimeout(() => p.osc.stop(), 400);
+      setTimeout(() => p.osc.stop(), 900);
     }
     return;
   }
@@ -70,8 +71,12 @@ export function penTone(relSpeed) {
     osc.connect(lp).connect(gain).connect(master);
     osc.frequency.value = 300;
     osc.start();
-    gain.gain.setTargetAtTime(0.07, a.currentTime, 0.08);
-    pen = { osc, gain };
+    pen = { osc, gain, level: -1 };
+  }
+  if (pen.level !== level) {
+    // smooth fade between loud (first pass) and soft (retrace)
+    pen.gain.gain.setTargetAtTime(0.07 * level, a.currentTime, 0.35);
+    pen.level = level;
   }
   const r = Math.min(4, Math.max(0.15, relSpeed));
   const freq = Math.min(880, Math.max(160, 320 * r ** 0.75));

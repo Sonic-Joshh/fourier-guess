@@ -26,7 +26,6 @@ let store = {
   setupPlayers: [],
   settings: {
     speed: CONFIG.speed.default,
-    showCircles: true,
     muted: false,
     timerOn: CONFIG.timer.enabledByDefault,
     rounds: CONFIG.roundsPerGame,
@@ -242,6 +241,7 @@ function showGame() {
       <header class="top">
         <div class="brand">${logoSlot()}<span>${esc(CONFIG.eventName)}</span></div>
         <div class="round" id="round"></div>
+        <div class="cat" id="cat"></div>
         <span class="spacer"></span>
         <div class="timer hidden" id="timer"></div>
       </header>
@@ -273,7 +273,6 @@ function showGame() {
         <button data-act="round" id="next-round">Next round<span class="key">enter</span></button>
         <span class="gap"></span>
         <button data-act="pause" id="btn-pause">Pause<span class="key">P</span></button>
-        <button data-act="circles" id="btn-circles">Circles<span class="key">C</span></button>
         <label>Speed <input type="range" id="speed" min="${CONFIG.speed.min}" max="${CONFIG.speed.max}" step="0.25" value="${store.settings.speed}" /></label>
         <button data-act="timer" id="btn-timer">Timer<span class="key">T</span></button>
         <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
@@ -285,10 +284,10 @@ function showGame() {
 
   renderer = new EpicycleRenderer(root.querySelector('#canvas'), { loopSeconds: CONFIG.loopSeconds });
   renderer.speed = store.settings.speed;
-  renderer.showCircles = store.settings.showCircles;
   renderer.onClosed = () => showAnswer(true);
-  renderer.onPen = (rel) => {
-    if (CONFIG.drawingTone && !modalOpen) penTone(rel);
+  // full volume on the first pass, softer while the finished shape keeps being retraced
+  renderer.onPen = (rel, firstPass) => {
+    if (CONFIG.drawingTone && !modalOpen) penTone(rel, firstPass ? 1 : CONFIG.retraceToneLevel);
   };
 
   root.querySelector('.controls').addEventListener('click', (e) => {
@@ -354,7 +353,8 @@ function updateAll() {
   const $ = (sel) => root.querySelector(sel);
   if (!$('#round')) return;
 
-  $('#round').innerHTML = `Round ${g.roundIndex + 1} of ${g.rounds.length} <i>· ${esc(img?.category ?? '')}</i>`;
+  $('#round').innerHTML = `Round ${g.roundIndex + 1} of ${g.rounds.length}`;
+  $('#cat').innerHTML = img?.category ? `it’s ${article(img.category)} <b>${esc(img.category.toLowerCase())}</b>` : '';
   $('#formula').innerHTML = formulaHtml(circles);
   $('#terms').innerHTML = termsHtml(topCircles(sorted, circles));
   const err = approximationError(sorted, circles) * 100;
@@ -393,7 +393,6 @@ function updateAll() {
   $('#next-round').innerHTML = g.roundIndex >= g.rounds.length - 1 ? 'Finish<span class="key">enter</span>' : 'Next round<span class="key">enter</span>';
   $('#btn-pause').classList.toggle('on', renderer.paused);
   $('#paused').classList.toggle('hidden', !renderer.paused);
-  $('#btn-circles').classList.toggle('on', store.settings.showCircles);
   $('#btn-timer').classList.toggle('on', store.settings.timerOn);
   $('#btn-mute').innerHTML = `${store.settings.muted ? 'Muted' : 'Sound'}<span class="key">M</span>`;
   $('#btn-mute').classList.toggle('on', !store.settings.muted);
@@ -517,12 +516,6 @@ function act(name) {
     case 'redraw':
       renderer.restart();
       answerShown = !store.game.revealed ? false : answerShown;
-      break;
-    case 'circles':
-      store.settings.showCircles = !store.settings.showCircles;
-      renderer.showCircles = store.settings.showCircles;
-      persist();
-      updateAll();
       break;
     case 'timer':
       store.settings.timerOn = !store.settings.timerOn;
@@ -711,7 +704,6 @@ function openKeys() {
     ['hold A', 'Peek at the answer in the corner. The audience sees it on a mirrored projector!'],
     ['P', 'Pause or resume the drawing'],
     ['D', 'Redraw from the start'],
-    ['C', 'Show or hide the circles'],
     ['+ / −', 'Faster / slower'],
     ['T', 'Timer on or off'],
     ['M', 'Sound on or off'],
@@ -734,6 +726,11 @@ function openHowTo() {
 }
 
 /* ------------------------------------------------------------------ helpers */
+
+/** "a" or "an" for a category name (vowel sound by first letter, good enough for our categories). */
+export function article(word) {
+  return /^[aeiou]/i.test(word) ? 'an' : 'a';
+}
 
 function logoSlot() {
   return `<div class="logo-slot">${CONFIG.logo ? `<img src="${esc(CONFIG.logo)}" alt="${esc(CONFIG.eventName)} logo" />` : 'logo'}</div>`;
@@ -807,7 +804,7 @@ function onKey(e) {
     if (p) doAward(p.id);
     return;
   }
-  const map = { ' ': 'next', arrowright: 'next', n: 'next', r: 'reveal', enter: 'round', u: 'undo', p: 'pause', d: 'redraw', c: 'circles', t: 'timer' };
+  const map = { ' ': 'next', arrowright: 'next', n: 'next', r: 'reveal', enter: 'round', u: 'undo', p: 'pause', d: 'redraw', t: 'timer' };
   if (k === '?') return openKeys();
   if (k === '+' || k === '=') return setSpeed(store.settings.speed + 0.25);
   if (k === '-' || k === '_') return setSpeed(store.settings.speed - 0.25);

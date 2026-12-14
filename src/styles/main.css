@@ -46,12 +46,13 @@ kbd { font-family: var(--sans); font-size: 0.8em; color: var(--muted); border: 1
 
 /* ---------- game layout ---------- */
 .game { display: grid; grid-template-columns: 1fr clamp(230px, 19vw, 340px); grid-template-rows: auto 1fr auto; height: 100%; }
-.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.5rem; padding: 0.9rem 1.6rem 0.4rem; }
+.top { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 1.1rem; padding: 0.9rem 1.6rem 0.4rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--muted); font-size: 0.95rem; }
 .logo-slot { width: 34px; height: 34px; border: 1px dashed var(--faint); border-radius: 6px; display: grid; place-items: center; font-size: 0.5rem; color: var(--muted); overflow: hidden; }
 .logo-slot img { width: 100%; height: 100%; object-fit: contain; }
-.round { font-family: var(--serif); font-size: clamp(1.1rem, 1.7vw, 1.7rem); }
-.round i { color: var(--muted); }
+.round { font-family: var(--serif); font-size: clamp(1.1rem, 1.7vw, 1.7rem); color: var(--muted); }
+.cat { font-family: var(--serif); font-size: clamp(1.3rem, 2.1vw, 2.15rem); color: var(--muted); padding-left: 1.1rem; border-left: 1px solid var(--line); }
+.cat b { color: var(--pen); font-weight: 400; }
 .top .spacer { flex: 1; }
 .timer { font-family: var(--serif); font-size: clamp(1.4rem, 2.4vw, 2.4rem); font-variant-numeric: tabular-nums; }
 .timer.low { color: var(--pen); }
