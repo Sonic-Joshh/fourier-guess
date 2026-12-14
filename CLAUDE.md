@@ -5,7 +5,11 @@ Fourier epicycle guessing game for the Mathrix "Art in Maths" event (Ruia Colleg
 ## Game rules (decided with the owner)
 - Solo play: a small group (about 4, max 12) per game, host runs it on a Windows 11 laptop in Chrome on a projector.
 - Only the first correct shout scores; wrong guesses lose nothing. Points depend on the stage (fewer circles = more).
-- Rounds go from easy to hard (`difficulty` in data/images.json); no picture repeats in a game.
+- 10 rounds following `CONFIG.roundPlan` [1,1,1,2,2,2,3,3,4,4] (`difficulty` 1–4 in data/images.json); no picture repeats in a game.
+- Host must know the answer privately: host screen (V, second window via postMessage) + hold-A peek.
+- Timer on: time up adds circles; after the last stage it reveals ("Nobody got this one"); never auto-starts the next round.
+- Maths must be prominent (live formula, N, error %, terms). Look follows Sir's reference reels: warm black, cream ink, coral pen, gold numbers, KaTeX serif. Keep the control bar minimal (Undo/Redraw/Reveal are keys only).
+- Drawing tone: sine whose pitch follows pen speed (like the reels).
 - Mathrix logo is not final yet: `CONFIG.logo` is null and shows a placeholder slot.
 - Phase 2 (phones, Kahoot-style) is a stretch goal, only after Phase 1 is done and deployed.
 
