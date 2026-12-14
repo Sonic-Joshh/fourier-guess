@@ -121,3 +121,20 @@ export function reconstruct(coeffs, samples) {
   for (let i = 0; i < samples; i++) pts[i] = evaluate(coeffs, i / samples);
   return pts;
 }
+
+/**
+ * Relative approximation error of using only the top `circles` circles, as a fraction (0..1).
+ * By Parseval's theorem the mean squared error equals the sum of |c_k|² over the circles left out,
+ * so  error = sqrt( Σ_left-out |c_k|² / Σ_{k≠0} |c_k|² ).  The centre term is not counted.
+ * @param {Coefficient[]} sorted output of sortByAmplitude
+ * @param {number} circles
+ */
+export function approximationError(sorted, circles) {
+  const used = topCircles(sorted, circles);
+  let total = 0;
+  let kept = 0;
+  for (const c of sorted) if (c.freq !== 0) total += c.amp * c.amp;
+  for (const c of used) if (c.freq !== 0) kept += c.amp * c.amp;
+  if (total === 0) return 0;
+  return Math.sqrt(Math.max(0, total - kept) / total);
+}
