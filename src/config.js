@@ -43,6 +43,8 @@ export const CONFIG = {
 
   /** A soft tone that rises and falls with the pen's speed while it draws. */
   drawingTone: true,
+  /** Loudness of that tone (0–1) while the finished shape keeps being retraced. */
+  retraceToneLevel: 0.35,
 
   /** Players per game. */
   minPlayers: 1,

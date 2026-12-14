@@ -34,7 +34,6 @@ export class EpicycleRenderer {
     this.centerY = opts.centerY ?? 0.5;
     this.speed = 1;
     this.speedBoost = 1;
-    this.showCircles = true;
     this.paused = false;
     this.coeffs = [];
     this.oldCount = 0; // circles that existed before this stage (they don't grow in)
@@ -46,7 +45,7 @@ export class EpicycleRenderer {
     this.revealMode = false;
     this.pop = -1; // seconds since the revealed shape closed (-1 = not yet)
     this.onClosed = null; // called once when a reveal trace closes
-    this.onPen = null; // called every frame with pen speed relative to its average (null = not drawing)
+    this.onPen = null; // called every frame with (pen speed / average speed, first pass?) or (null) when still
     this.lastTip = null;
     this.avgSpeed = 1;
     this.resize();
@@ -98,8 +97,9 @@ export class EpicycleRenderer {
     if (centerY) this.centerY = centerY;
   }
 
+  /** The pen is moving (circles grown, not paused, not the finished reveal). */
   get drawing() {
-    return this.grow >= 1 && this.progress < 1 && !this.paused;
+    return this.grow >= 1 && !this.paused && this.pop < 0;
   }
 
   frame(dt) {
@@ -188,8 +188,8 @@ export class EpicycleRenderer {
 
     // circles (fade out after the reveal closes); new circles grow in
     const circleAlpha = this.pop >= 0 ? Math.max(0, 1 - popT * 2) : 1;
-    if (!this.showCircles || circleAlpha <= 0) {
-      this.trackPen(this.drawing ? this.tipAt(t) : null, dt);
+    if (circleAlpha <= 0) {
+      this.trackPen(null, dt);
       return;
     }
     const g = Math.max(0, easeOutBack(this.grow));
@@ -236,7 +236,7 @@ export class EpicycleRenderer {
     if (this.lastTip) {
       const dist = Math.hypot(tip.x - this.lastTip.x, tip.y - this.lastTip.y);
       const expected = (this.avgSpeed * dt * this.speed * this.speedBoost) / this.loopSeconds;
-      this.onPen(expected > 0 ? dist / expected : 1);
+      this.onPen(expected > 0 ? dist / expected : 1, this.progress < 1);
     }
     this.lastTip = tip;
   }
