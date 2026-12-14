@@ -25,7 +25,7 @@ Chains of rotating circles (Fourier series epicycles) trace the outline of a hid
 | U (or Ctrl+Z) | Undo the last award |
 | V | Host screen with the answers (second window) |
 | hold A | Peek at the answer in the corner (the audience sees it on a mirrored projector) |
-| P / D / C | Pause, redraw, show or hide circles |
+| P / D | Pause, redraw from the start |
 | + / − | Faster / slower |
 | T | Countdown timer on or off |
 | M / F / H | Sound, fullscreen, "How it works" screen |
@@ -33,7 +33,7 @@ Chains of rotating circles (Fourier series epicycles) trace the outline of a hid
 
 Points per stage (fewer circles = more points): 100, 80, 60, 45, 30, 20, 10.
 
-On screen the audience sees the maths live: the Fourier series with the current number of circles N, the first terms of this drawing, the pen's time t and the approximation error. While the pen draws, a soft tone rises and falls with its speed (M mutes all sound).
+On screen the audience sees the maths live: the Fourier series with the current number of circles N, the first terms of this drawing, the pen's time t and the approximation error. While the pen draws, a soft tone rises and falls with its speed (M mutes all sound). After the first pass it carries on more softly while the shape is retraced.
 
 The game saves itself after every action, so a refresh or crash never loses the scores.
 
