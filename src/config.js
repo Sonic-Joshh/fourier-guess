@@ -35,11 +35,12 @@ export const CONFIG = {
   speed: { min: 0.25, max: 4, default: 1 },
 
   /**
-   * Optional countdown per stage (host toggles it with T). When it runs out the game adds circles
-   * by itself; after the last stage it reveals the answer ("Nobody got this one").
-   * It never starts the next round on its own.
+   * Optional timer per stage (host toggles it with T). It follows the drawing: a stage lasts while the
+   * pen draws the shape and goes round it again (passes = 3 means draw + 2 retraces), plus a short
+   * buffer. Then circles are added by themselves; after the last stage the answer is revealed
+   * ("Nobody got this one"). It never starts the next round on its own.
    */
-  timer: { enabledByDefault: false, secondsPerStage: 20 },
+  timer: { enabledByDefault: false, passes: 3, bufferSeconds: 2.5 },
 
   /** A soft tone that rises and falls with the pen's speed while it draws. */
   drawingTone: true,

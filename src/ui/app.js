@@ -13,6 +13,7 @@ import { pickRounds } from '../game/rounds.js';
 import { addPlayer, renamePlayer, removePlayer } from '../game/players.js';
 import { pointsForStage, standings } from '../game/scoring.js';
 import { load, save, clear } from '../game/storage.js';
+import { stageTimer } from '../game/timer.js';
 import { h, esc } from './dom.js';
 import { showHowItWorks } from './howto.js';
 import { formulaHtml, termsHtml } from './maths.js';
@@ -36,7 +37,7 @@ let root;
 let renderer = null;
 let rafId = 0;
 let lastTime = 0;
-let timerLeft = CONFIG.timer.secondsPerStage;
+let bufferElapsed = 0;
 let lastTick = -1;
 let modalOpen = false;
 let peeking = false;
@@ -128,7 +129,7 @@ function showSetup() {
         <ul class="players" id="plist"></ul>
         <div class="opts">
           <label>Rounds <input type="number" id="rounds" min="1" max="${imagesCount}" value="${rounds}" /></label>
-          <label><input type="checkbox" id="timer" ${store.settings.timerOn ? 'checked' : ''}/> ${CONFIG.timer.secondsPerStage} s timer per stage</label>
+          <label><input type="checkbox" id="timer" ${store.settings.timerOn ? 'checked' : ''}/> Timer: each stage ends ${CONFIG.timer.bufferSeconds} s after ${CONFIG.timer.passes - 1} retraces</label>
         </div>
         <div class="actions">
           <button class="solid" id="start">Start game</button>
@@ -324,8 +325,18 @@ function loadStage({ instant = false } = {}) {
     renderer.setLayout({ scale: 0.38, centerX: 0.6, centerY: 0.5 });
     renderer.setCoefficients(topCircles(sorted, stagesFor(id)[stageIndex]), { grow: true, instant });
   }
-  timerLeft = CONFIG.timer.secondsPerStage;
+  bufferElapsed = 0;
   lastTick = -1;
+}
+
+function timerState() {
+  return stageTimer({
+    progress: renderer?.progress ?? 0,
+    passes: CONFIG.timer.passes,
+    secondsPerPass: CONFIG.loopSeconds / (renderer?.speed || 1),
+    buffer: CONFIG.timer.bufferSeconds,
+    bufferElapsed,
+  });
 }
 
 /** Called when the revealed outline closes: show the answer with a pop. */
@@ -408,30 +419,32 @@ function updateAll() {
 function renderTimer() {
   const el = root.querySelector('#timer');
   if (!el) return;
-  const s = Math.max(0, Math.ceil(timerLeft));
+  const { left, total } = timerState();
+  const s = Math.max(0, Math.ceil(left));
   el.textContent = `${s}`;
   const low = s <= 5;
   el.classList.toggle('low', low);
   const bar = root.querySelector('#timebar');
   bar.classList.toggle('low', low);
-  bar.firstElementChild.style.transform = `scaleX(${Math.max(0, timerLeft / CONFIG.timer.secondsPerStage)})`;
+  bar.firstElementChild.style.transform = `scaleX(${total > 0 ? Math.max(0, left / total) : 0})`;
 }
 
 /**
- * Countdown per stage. When it runs out: add circles, or after the last stage reveal the answer
- * (nobody scores). It never starts the next round by itself.
+ * Timer per stage, driven by the drawing (see game/timer.js). When it runs out: add circles, or
+ * after the last stage reveal the answer (nobody scores). It never starts the next round by itself.
  */
 function tickTimer(dt) {
   const g = store.game;
   if (!store.settings.timerOn || g.revealed || renderer.paused || modalOpen || renderer.grow < 1) return;
-  timerLeft -= dt;
+  if (renderer.progress >= CONFIG.timer.passes) bufferElapsed += dt;
   renderTimer();
-  const s = Math.ceil(timerLeft);
+  const { left, done } = timerState();
+  const s = Math.ceil(left);
   if (s !== lastTick) {
     lastTick = s;
     if (s > 0 && s <= 5) sfx.tick();
   }
-  if (timerLeft <= 0) {
+  if (done) {
     sfx.timeUp();
     const stages = stagesFor(g.rounds[g.roundIndex]);
     if (g.stageIndex < stages.length - 1) act('next');
@@ -519,7 +532,7 @@ function act(name) {
       break;
     case 'timer':
       store.settings.timerOn = !store.settings.timerOn;
-      timerLeft = CONFIG.timer.secondsPerStage;
+      bufferElapsed = 0;
       lastTick = -1;
       persist();
       updateAll();
