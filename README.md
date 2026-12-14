@@ -14,7 +14,7 @@ Chains of rotating circles (Fourier series epicycles) trace the outline of a hid
 2. Press **V** to open the **host screen**: a second window showing you the answer, the next answer and all the controls. On a projector set to *extend* the display, drag the game window to the projector and press **F**; keep the host screen on the laptop.
 3. Press **Space** to add circles. Players shout guesses out loud.
 4. First correct shout: press that player's **number key** (or click their name, here or on the host screen). They get the points for the current stage, the full picture is drawn and the answer pops up. Wrong guesses cost nothing.
-5. With the **timer** on (T), each stage lasts 20 seconds, then circles are added by themselves; after the last stage the answer is revealed with "Nobody got this one". The next round always waits for you: press **Enter**.
+5. With the **timer** on (T), each stage lasts as long as the pen takes to draw the shape and go round it twice more, plus 2.5 seconds (about 23 s at normal speed, less if you speed the drawing up). Then circles are added by themselves; after the last stage the answer is revealed with "Nobody got this one". The next round always waits for you: press **Enter**.
 
 | Key | Action |
 |---|---|
