@@ -1,5 +1,5 @@
 {
-  "$comment": "One entry per image. file = SVG in data/images/. difficulty 1 (easy) to 3 (hard) sets round order. Optional stages = circles per stage, overriding config.js. Run `npm run images` after editing.",
+  "$comment": "One entry per image. file = SVG in data/images/. difficulty 1 (easy) to 4 (very hard) decides which round it can appear in (see roundPlan in src/config.js). Optional stages = circles per stage, overriding config.js. Run `npm run images` after editing.",
   "images": [
     {
       "id": "heart",
@@ -120,6 +120,76 @@
       "category": "Maths curve",
       "difficulty": 3,
       "file": "butterfly.svg"
+    },
+    {
+      "id": "pisa",
+      "answer": "Leaning Tower of Pisa",
+      "category": "Landmark",
+      "difficulty": 2,
+      "file": "pisa.svg"
+    },
+    {
+      "id": "opera-house",
+      "answer": "Sydney Opera House",
+      "category": "Landmark",
+      "difficulty": 3,
+      "file": "opera-house.svg"
+    },
+    {
+      "id": "usa",
+      "answer": "United States",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "usa.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "partial",
+      "answer": "Partial derivative (∂)",
+      "category": "Maths symbol",
+      "difficulty": 3,
+      "file": "partial.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "zeta",
+      "answer": "Zeta (ζ)",
+      "category": "Maths symbol",
+      "difficulty": 3,
+      "file": "zeta.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "aleph",
+      "answer": "Aleph (ℵ)",
+      "category": "Maths symbol",
+      "difficulty": 4,
+      "file": "aleph.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "sri-lanka",
+      "answer": "Sri Lanka",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "sri-lanka.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "iceland",
+      "answer": "Iceland",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "iceland.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "madagascar",
+      "answer": "Madagascar",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "madagascar.svg",
+      "credit": "Natural Earth (public domain)"
     }
   ]
 }
