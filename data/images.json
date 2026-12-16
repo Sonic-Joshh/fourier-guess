@@ -202,7 +202,7 @@
     {
       "id": "lightning",
       "answer": "Lightning bolt",
-      "category": "Weather",
+      "category": "Weather symbol",
       "difficulty": 1,
       "file": "lightning.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -218,7 +218,7 @@
     {
       "id": "cloud",
       "answer": "Cloud",
-      "category": "Weather",
+      "category": "Weather symbol",
       "difficulty": 1,
       "file": "cloud.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -242,7 +242,7 @@
     {
       "id": "droplet",
       "answer": "Water drop",
-      "category": "Nature",
+      "category": "Thing in nature",
       "difficulty": 1,
       "file": "droplet.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -298,7 +298,7 @@
     {
       "id": "moon",
       "answer": "Moon",
-      "category": "Space",
+      "category": "Space object",
       "difficulty": 1,
       "file": "moon.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -338,7 +338,7 @@
     {
       "id": "shirt",
       "answer": "T-shirt",
-      "category": "Clothing",
+      "category": "Piece of clothing",
       "difficulty": 1,
       "file": "shirt.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -346,7 +346,7 @@
     {
       "id": "sock",
       "answer": "Sock",
-      "category": "Clothing",
+      "category": "Piece of clothing",
       "difficulty": 1,
       "file": "sock.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -546,7 +546,7 @@
     {
       "id": "feather",
       "answer": "Feather",
-      "category": "Nature",
+      "category": "Thing in nature",
       "difficulty": 2,
       "file": "feather.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -562,7 +562,7 @@
     {
       "id": "wizard-hat",
       "answer": "Wizard hat",
-      "category": "Clothing",
+      "category": "Piece of clothing",
       "difficulty": 2,
       "file": "wizard-hat.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -602,7 +602,7 @@
     {
       "id": "mitten",
       "answer": "Mitten",
-      "category": "Clothing",
+      "category": "Piece of clothing",
       "difficulty": 2,
       "file": "mitten.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -642,7 +642,7 @@
     {
       "id": "pizza",
       "answer": "Pizza slice",
-      "category": "Food",
+      "category": "Food item",
       "difficulty": 2,
       "file": "pizza.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -706,7 +706,7 @@
     {
       "id": "snowflake",
       "answer": "Snowflake",
-      "category": "Weather",
+      "category": "Weather symbol",
       "difficulty": 2,
       "file": "snowflake.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
@@ -746,7 +746,7 @@
     {
       "id": "bread",
       "answer": "Slice of bread",
-      "category": "Food",
+      "category": "Food item",
       "difficulty": 2,
       "file": "bread.svg",
       "credit": "Icon from Font Awesome Free (CC BY 4.0)"
