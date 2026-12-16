@@ -68,6 +68,8 @@ Everything you might tweak on event day is in [`src/config.js`](src/config.js): 
    `difficulty` 1 (easy) to 4 (really hard) decides which round a picture can appear in (`roundPlan` in `src/config.js`). Optional `"stages": [3, 6, 12, 24, 48]` overrides the circles per stage for that picture.
 3. Run `npm run images`. It samples the outline into points. If your SVG has several separate strokes it joins them and **warns** you when the joins are long enough to show as stray lines.
 
+The game ships with 141 pictures in over 20 categories (the extra ones were made by `scripts/dev/make-icons.mjs`; you don't need it for your own). Each new game prefers pictures not shown in recent games on that device, and avoids the same category twice in a row.
+
 Supported SVG elements: `path`, `polygon`, `polyline`, `rect`, `circle`, `ellipse` (with their own `transform`).
 
 ## How it works (the maths)
@@ -96,8 +98,9 @@ tests/               Vitest unit tests
 ## Credits
 
 - Idea inspired by the Fourier series visualisations popularised by 3Blue1Brown.
-- Country outlines: [Natural Earth](https://www.naturalearthdata.com/) (public domain).
-- Maths symbol outlines: glyphs from [DejaVu Sans](https://dejavu-fonts.github.io/) (free licence).
+- Country and state outlines: [Natural Earth](https://www.naturalearthdata.com/) (public domain). India uses Natural Earth's India-worldview boundaries, matching India's official map.
+- Animal, object and vehicle outlines: icons from [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0), outer outline only.
+- Maths symbol, Greek letter and number outlines: glyphs from [DejaVu Sans](https://dejavu-fonts.github.io/) (free licence).
 - Equations typeset with [KaTeX](https://katex.org/) (MIT), bundled so it works offline.
 - Curves, landmarks and objects: drawn for this project.
 - Built for Mathrix, Ruia College, Mumbai.
