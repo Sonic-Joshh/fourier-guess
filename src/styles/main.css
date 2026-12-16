@@ -226,8 +226,9 @@ input[type='number'] { width: 3.5em; text-align: center; }
   /* one row: the big contextual button, pause, and a tray for everything else */
   .controls { position: relative; flex-wrap: nowrap; overflow: visible; gap: 0.4rem; padding: 0.45rem 0.7rem calc(0.45rem + env(safe-area-inset-bottom)); font-size: 1rem; }
   .controls .gap { display: none; }
-  .controls button { min-height: 46px; padding: 0.3em 0.9em; justify-content: center; align-items: center; }
-  .controls .primary { flex: 1; font-size: 1.1rem; }
+  .controls button { min-height: 46px; padding: 0.3em 0.65em; justify-content: center; align-items: center; }
+  .controls #next-round { white-space: nowrap; }
+  .controls .primary { flex: 1; font-size: 1.05rem; white-space: nowrap; }
   .controls .extras {
     display: none; position: absolute; left: 0; right: 0; bottom: 100%; z-index: 5;
     flex-wrap: wrap; justify-content: center; gap: 0.3rem 0.4rem; padding: 0.7rem 0.7rem 0.8rem;
@@ -252,4 +253,9 @@ input[type='number'] { width: 3.5em; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; }
+}
+/* Touch screens keep :hover after a tap, which left the last tapped button looking pressed. */
+@media (hover: none) {
+  button:hover { background: none; }
+  button.solid:hover { background: none; color: inherit; }
 }

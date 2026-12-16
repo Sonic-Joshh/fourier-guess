@@ -281,7 +281,7 @@ function showGame() {
       </aside>
       <footer class="controls" id="controls">
         <button class="solid primary" data-act="next" id="btn-next">More circles<span class="key">space</span></button>
-        <button class="desk-only" data-act="round" id="next-round">Next round<span class="key">enter</span></button>
+        <button data-act="round" id="next-round">Next round<span class="key">enter</span></button>
         <span class="gap"></span>
         <button data-act="pause" id="btn-pause">Pause<span class="key">P</span></button>
         <button class="phone-only" data-act="options" id="btn-options" aria-expanded="false" aria-label="More options">More</button>
@@ -291,7 +291,7 @@ function showGame() {
           <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
           <button data-act="fullscreen">Fullscreen<span class="key">F</span></button>
           <button class="phone-only" data-act="undo">Undo award</button>
-          <button class="host-only" data-act="host">Host screen<span class="key">V</span></button>
+          <button class="host-btn" data-act="host">Host screen<span class="key">V</span></button>
           <button data-act="menu">Menu<span class="key">esc</span></button>
         </div>
       </footer>
@@ -429,9 +429,8 @@ function updateAll() {
   if (compact()) {
     // phones have no keyboard: one big button that does the obvious next thing
     const stages = stagesFor(g.rounds[g.roundIndex]);
-    const [act, label] = g.revealed
-      ? ['round', g.roundIndex >= g.rounds.length - 1 ? 'Finish' : 'Next round']
-      : g.stageIndex >= stages.length - 1 ? ['reveal', 'Reveal'] : ['next', 'More circles'];
+    // Next round has its own button; this one turns into Reveal at the last stage (no R key on a phone)
+    const [act, label] = !g.revealed && g.stageIndex >= stages.length - 1 ? ['reveal', 'Reveal'] : ['next', 'More circles'];
     primary.dataset.act = act;
     primary.textContent = label;
   } else {
@@ -439,6 +438,9 @@ function updateAll() {
     primary.innerHTML = 'More circles<span class="key">space</span>';
   }
   $('#next-round').innerHTML = g.roundIndex >= g.rounds.length - 1 ? 'Finish<span class="key">enter</span>' : 'Next round<span class="key">enter</span>';
+  // after the reveal the emphasis moves from More circles to Next round
+  $('#next-round').classList.toggle('solid', compact() && g.revealed);
+  primary.classList.toggle('solid', !(compact() && g.revealed));
   $('#btn-pause').classList.toggle('on', renderer.paused);
   $('#paused').classList.toggle('hidden', !renderer.paused);
   $('#btn-timer').classList.toggle('on', store.settings.timerOn);
