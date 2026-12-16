@@ -190,6 +190,934 @@
       "difficulty": 4,
       "file": "madagascar.svg",
       "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "bell",
+      "answer": "Bell",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "bell.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "lightning",
+      "answer": "Lightning bolt",
+      "category": "Weather",
+      "difficulty": 1,
+      "file": "lightning.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "bone",
+      "answer": "Bone",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "bone.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "cloud",
+      "answer": "Cloud",
+      "category": "Weather",
+      "difficulty": 1,
+      "file": "cloud.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "clover",
+      "answer": "Four-leaf clover",
+      "category": "Plant",
+      "difficulty": 1,
+      "file": "clover.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "crown",
+      "answer": "Crown",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "crown.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "droplet",
+      "answer": "Water drop",
+      "category": "Nature",
+      "difficulty": 1,
+      "file": "droplet.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "ghost",
+      "answer": "Ghost",
+      "category": "Spooky thing",
+      "difficulty": 1,
+      "file": "ghost.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "guitar",
+      "answer": "Guitar",
+      "category": "Musical instrument",
+      "difficulty": 1,
+      "file": "guitar.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "hand",
+      "answer": "Hand",
+      "category": "Body part",
+      "difficulty": 1,
+      "file": "hand.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "key",
+      "answer": "Key",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "key.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "leaf",
+      "answer": "Leaf",
+      "category": "Plant",
+      "difficulty": 1,
+      "file": "leaf.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "magnet",
+      "answer": "Magnet",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "magnet.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "moon",
+      "answer": "Moon",
+      "category": "Space",
+      "difficulty": 1,
+      "file": "moon.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "plane",
+      "answer": "Aeroplane",
+      "category": "Vehicle",
+      "difficulty": 1,
+      "file": "plane.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "puzzle-piece",
+      "answer": "Jigsaw puzzle piece",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "puzzle-piece.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "question-mark",
+      "answer": "Question mark",
+      "category": "Symbol",
+      "difficulty": 1,
+      "file": "question-mark.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "sailboat",
+      "answer": "Sailboat",
+      "category": "Vehicle",
+      "difficulty": 1,
+      "file": "sailboat.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "shirt",
+      "answer": "T-shirt",
+      "category": "Clothing",
+      "difficulty": 1,
+      "file": "shirt.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "sock",
+      "answer": "Sock",
+      "category": "Clothing",
+      "difficulty": 1,
+      "file": "sock.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "thumbs-up",
+      "answer": "Thumbs up",
+      "category": "Hand gesture",
+      "difficulty": 1,
+      "file": "thumbs-up.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "tooth",
+      "answer": "Tooth",
+      "category": "Body part",
+      "difficulty": 1,
+      "file": "tooth.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "tree",
+      "answer": "Christmas tree",
+      "category": "Plant",
+      "difficulty": 1,
+      "file": "tree.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "trophy",
+      "answer": "Trophy",
+      "category": "Object",
+      "difficulty": 1,
+      "file": "trophy.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "wrench",
+      "answer": "Spanner",
+      "category": "Tool",
+      "difficulty": 1,
+      "file": "wrench.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "dollar",
+      "answer": "Dollar sign ($)",
+      "category": "Symbol",
+      "difficulty": 1,
+      "file": "dollar.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "two",
+      "answer": "Two (2)",
+      "category": "Number",
+      "difficulty": 1,
+      "file": "two.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "three",
+      "answer": "Three (3)",
+      "category": "Number",
+      "difficulty": 1,
+      "file": "three.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "five",
+      "answer": "Five (5)",
+      "category": "Number",
+      "difficulty": 1,
+      "file": "five.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "seven",
+      "answer": "Seven (7)",
+      "category": "Number",
+      "difficulty": 1,
+      "file": "seven.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "india",
+      "answer": "India",
+      "category": "Country",
+      "difficulty": 1,
+      "file": "india.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "anchor",
+      "answer": "Anchor",
+      "category": "Object",
+      "difficulty": 2,
+      "file": "anchor.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "ampersand",
+      "answer": "Ampersand (&)",
+      "category": "Symbol",
+      "difficulty": 2,
+      "file": "ampersand.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "car",
+      "answer": "Car",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "car.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "chess-knight",
+      "answer": "Knight",
+      "category": "Chess piece",
+      "difficulty": 2,
+      "file": "chess-knight.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "chess-pawn",
+      "answer": "Pawn",
+      "category": "Chess piece",
+      "difficulty": 2,
+      "file": "chess-pawn.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "chess-rook",
+      "answer": "Rook (castle)",
+      "category": "Chess piece",
+      "difficulty": 2,
+      "file": "chess-rook.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "cow",
+      "answer": "Cow",
+      "category": "Animal",
+      "difficulty": 2,
+      "file": "cow.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "crow",
+      "answer": "Crow",
+      "category": "Bird",
+      "difficulty": 2,
+      "file": "crow.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "dog",
+      "answer": "Dog",
+      "category": "Animal",
+      "difficulty": 2,
+      "file": "dog.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "dove",
+      "answer": "Dove",
+      "category": "Bird",
+      "difficulty": 2,
+      "file": "dove.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "dumbbell",
+      "answer": "Dumbbell",
+      "category": "Object",
+      "difficulty": 2,
+      "file": "dumbbell.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "epsilon",
+      "answer": "Epsilon (ε)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "epsilon.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "euro",
+      "answer": "Euro sign (€)",
+      "category": "Symbol",
+      "difficulty": 2,
+      "file": "euro.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "feather",
+      "answer": "Feather",
+      "category": "Nature",
+      "difficulty": 2,
+      "file": "feather.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "gamma",
+      "answer": "Gamma (γ)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "gamma.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "wizard-hat",
+      "answer": "Wizard hat",
+      "category": "Clothing",
+      "difficulty": 2,
+      "file": "wizard-hat.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "helicopter",
+      "answer": "Helicopter",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "helicopter.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "horse",
+      "answer": "Horse",
+      "category": "Animal",
+      "difficulty": 2,
+      "file": "horse.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "fighter-jet",
+      "answer": "Fighter jet",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "fighter-jet.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "maharashtra",
+      "answer": "Maharashtra",
+      "category": "Indian state",
+      "difficulty": 2,
+      "file": "maharashtra.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "mitten",
+      "answer": "Mitten",
+      "category": "Clothing",
+      "difficulty": 2,
+      "file": "mitten.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "motorcycle",
+      "answer": "Motorcycle",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "motorcycle.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "mu",
+      "answer": "Mu (μ)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "mu.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "omega",
+      "answer": "Omega (Ω)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "omega.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "phi",
+      "answer": "Phi (φ)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "phi.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "pizza",
+      "answer": "Pizza slice",
+      "category": "Food",
+      "difficulty": 2,
+      "file": "pizza.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "poop",
+      "answer": "Poop emoji",
+      "category": "Emoji",
+      "difficulty": 2,
+      "file": "poop.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "psi",
+      "answer": "Psi (ψ)",
+      "category": "Greek letter",
+      "difficulty": 2,
+      "file": "psi.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "rocket",
+      "answer": "Rocket",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "rocket.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "runner",
+      "answer": "Running person",
+      "category": "Person",
+      "difficulty": 2,
+      "file": "runner.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "rupee",
+      "answer": "Rupee sign (₹)",
+      "category": "Symbol",
+      "difficulty": 2,
+      "file": "rupee.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "scissors",
+      "answer": "Scissors",
+      "category": "Tool",
+      "difficulty": 2,
+      "file": "scissors.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "skull",
+      "answer": "Skull",
+      "category": "Spooky thing",
+      "difficulty": 2,
+      "file": "skull.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "snowflake",
+      "answer": "Snowflake",
+      "category": "Weather",
+      "difficulty": 2,
+      "file": "snowflake.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "spider",
+      "answer": "Spider",
+      "category": "Animal",
+      "difficulty": 2,
+      "file": "spider.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "tractor",
+      "answer": "Tractor",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "tractor.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "truck",
+      "answer": "Truck",
+      "category": "Vehicle",
+      "difficulty": 2,
+      "file": "truck.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "umbrella",
+      "answer": "Umbrella",
+      "category": "Object",
+      "difficulty": 2,
+      "file": "umbrella.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "bread",
+      "answer": "Slice of bread",
+      "category": "Food",
+      "difficulty": 2,
+      "file": "bread.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "california",
+      "answer": "California",
+      "category": "American state",
+      "difficulty": 3,
+      "file": "california.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "chess-king",
+      "answer": "King",
+      "category": "Chess piece",
+      "difficulty": 3,
+      "file": "chess-king.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "church",
+      "answer": "Church",
+      "category": "Building",
+      "difficulty": 3,
+      "file": "church.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "cuba",
+      "answer": "Cuba",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "cuba.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "egypt",
+      "answer": "Egypt",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "egypt.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "exists",
+      "answer": "There exists (∃)",
+      "category": "Maths symbol",
+      "difficulty": 3,
+      "file": "exists.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "forall",
+      "answer": "For all (∀)",
+      "category": "Maths symbol",
+      "difficulty": 3,
+      "file": "forall.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "florida",
+      "answer": "Florida",
+      "category": "American state",
+      "difficulty": 3,
+      "file": "florida.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "france",
+      "answer": "France",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "france.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "frog",
+      "answer": "Frog",
+      "category": "Animal",
+      "difficulty": 3,
+      "file": "frog.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "greenland",
+      "answer": "Greenland",
+      "category": "Island",
+      "difficulty": 3,
+      "file": "greenland.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "hippo",
+      "answer": "Hippo",
+      "category": "Animal",
+      "difficulty": 3,
+      "file": "hippo.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "ireland",
+      "answer": "Ireland",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "ireland.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "japan",
+      "answer": "Japan (Honshu)",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "japan.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "kerala",
+      "answer": "Kerala",
+      "category": "Indian state",
+      "difficulty": 3,
+      "file": "kerala.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "kiwi",
+      "answer": "Kiwi",
+      "category": "Bird",
+      "difficulty": 3,
+      "file": "kiwi.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "mexico",
+      "answer": "Mexico",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "mexico.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "mosquito",
+      "answer": "Mosquito",
+      "category": "Insect",
+      "difficulty": 3,
+      "file": "mosquito.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "nepal",
+      "answer": "Nepal",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "nepal.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "norway",
+      "answer": "Norway",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "norway.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "pen-nib",
+      "answer": "Fountain pen nib",
+      "category": "Object",
+      "difficulty": 3,
+      "file": "pen-nib.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "spain",
+      "answer": "Spain",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "spain.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "texas",
+      "answer": "Texas",
+      "category": "American state",
+      "difficulty": 3,
+      "file": "texas.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "torii",
+      "answer": "Torii gate",
+      "category": "Landmark",
+      "difficulty": 3,
+      "file": "torii.svg",
+      "credit": "Icon from Font Awesome Free (CC BY 4.0)"
+    },
+    {
+      "id": "vietnam",
+      "answer": "Vietnam",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "vietnam.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "xi",
+      "answer": "Xi (ξ)",
+      "category": "Greek letter",
+      "difficulty": 3,
+      "file": "xi.svg",
+      "credit": "Glyph from DejaVu Sans"
+    },
+    {
+      "id": "argentina",
+      "answer": "Argentina",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "argentina.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "chile",
+      "answer": "Chile",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "chile.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "gujarat",
+      "answer": "Gujarat",
+      "category": "Indian state",
+      "difficulty": 3,
+      "file": "gujarat.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "brazil",
+      "answer": "Brazil",
+      "category": "Country",
+      "difficulty": 3,
+      "file": "brazil.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "bangladesh",
+      "answer": "Bangladesh",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "bangladesh.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "germany",
+      "answer": "Germany",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "germany.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "greece",
+      "answer": "Greece",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "greece.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "peru",
+      "answer": "Peru",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "peru.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "portugal",
+      "answer": "Portugal",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "portugal.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "rajasthan",
+      "answer": "Rajasthan",
+      "category": "Indian state",
+      "difficulty": 4,
+      "file": "rajasthan.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "russia",
+      "answer": "Russia",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "russia.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "south-africa",
+      "answer": "South Africa",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "south-africa.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "tamil-nadu",
+      "answer": "Tamil Nadu",
+      "category": "Indian state",
+      "difficulty": 4,
+      "file": "tamil-nadu.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "thailand",
+      "answer": "Thailand",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "thailand.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "ukraine",
+      "answer": "Ukraine",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "ukraine.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "finland",
+      "answer": "Finland",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "finland.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "switzerland",
+      "answer": "Switzerland",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "switzerland.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "new-zealand",
+      "answer": "New Zealand (South Island)",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "new-zealand.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "canada",
+      "answer": "Canada",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "canada.svg",
+      "credit": "Natural Earth (public domain)"
+    },
+    {
+      "id": "saudi-arabia",
+      "answer": "Saudi Arabia",
+      "category": "Country",
+      "difficulty": 4,
+      "file": "saudi-arabia.svg",
+      "credit": "Natural Earth (public domain)"
     }
   ]
 }
