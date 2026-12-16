@@ -279,17 +279,21 @@ function showGame() {
         <p class="hint" id="hint"></p>
         <div id="players"></div>
       </aside>
-      <footer class="controls">
-        <button class="solid" data-act="next">More circles<span class="key">space</span></button>
-        <button data-act="round" id="next-round">Next round<span class="key">enter</span></button>
+      <footer class="controls" id="controls">
+        <button class="solid primary" data-act="next" id="btn-next">More circles<span class="key">space</span></button>
+        <button class="desk-only" data-act="round" id="next-round">Next round<span class="key">enter</span></button>
         <span class="gap"></span>
         <button data-act="pause" id="btn-pause">Pause<span class="key">P</span></button>
-        <label>Speed <input type="range" id="speed" min="${CONFIG.speed.min}" max="${CONFIG.speed.max}" step="0.25" value="${store.settings.speed}" /></label>
-        <button data-act="timer" id="btn-timer">Timer<span class="key">T</span></button>
-        <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
-        <button data-act="fullscreen">Fullscreen<span class="key">F</span></button>
-        <button class="host-only" data-act="host">Host screen<span class="key">V</span></button>
-        <button data-act="menu">Menu<span class="key">esc</span></button>
+        <button class="phone-only" data-act="options" id="btn-options" aria-expanded="false" aria-label="More options">More</button>
+        <div class="extras" id="extras">
+          <label>Speed <input type="range" id="speed" min="${CONFIG.speed.min}" max="${CONFIG.speed.max}" step="0.25" value="${store.settings.speed}" /></label>
+          <button data-act="timer" id="btn-timer">Timer<span class="key">T</span></button>
+          <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
+          <button data-act="fullscreen">Fullscreen<span class="key">F</span></button>
+          <button class="phone-only" data-act="undo">Undo award</button>
+          <button class="host-only" data-act="host">Host screen<span class="key">V</span></button>
+          <button data-act="menu">Menu<span class="key">esc</span></button>
+        </div>
       </footer>
     </div>`;
 
@@ -321,10 +325,13 @@ function showGame() {
   });
 }
 
+/** Same breakpoint as the CSS: phones and small tablets, either way up. */
+const compact = () => window.matchMedia('(max-width: 820px), (max-height: 520px)').matches;
+
 /** Phone portrait: the maths panel is hidden, so the drawing sits centred above the N block. */
 const narrow = () => window.matchMedia('(max-width: 820px) and (orientation: portrait)').matches;
 function drawingLayout(revealed) {
-  if (narrow()) return revealed ? { scale: 0.34, centerX: 0.5, centerY: 0.46 } : { scale: 0.4, centerX: 0.5, centerY: 0.36 };
+  if (narrow()) return revealed ? { scale: 0.4, centerX: 0.5, centerY: 0.5 } : { scale: 0.46, centerX: 0.5, centerY: 0.44 };
   return revealed ? { scale: 0.32, centerX: 0.6, centerY: 0.58 } : { scale: 0.38, centerX: 0.6, centerY: 0.5 };
 }
 
@@ -418,6 +425,19 @@ function updateAll() {
     })
     .join('');
 
+  const primary = $('#btn-next');
+  if (compact()) {
+    // phones have no keyboard: one big button that does the obvious next thing
+    const stages = stagesFor(g.rounds[g.roundIndex]);
+    const [act, label] = g.revealed
+      ? ['round', g.roundIndex >= g.rounds.length - 1 ? 'Finish' : 'Next round']
+      : g.stageIndex >= stages.length - 1 ? ['reveal', 'Reveal'] : ['next', 'More circles'];
+    primary.dataset.act = act;
+    primary.textContent = label;
+  } else {
+    primary.dataset.act = 'next';
+    primary.innerHTML = 'More circles<span class="key">space</span>';
+  }
   $('#next-round').innerHTML = g.roundIndex >= g.rounds.length - 1 ? 'Finish<span class="key">enter</span>' : 'Next round<span class="key">enter</span>';
   $('#btn-pause').classList.toggle('on', renderer.paused);
   $('#paused').classList.toggle('hidden', !renderer.paused);
@@ -499,6 +519,17 @@ function doAward(playerId) {
 function act(name) {
   const g = store.game;
   if (g.phase !== 'playing' && !['mute', 'fullscreen', 'menu', 'host'].includes(name)) return;
+  const controls = root.querySelector('#controls');
+  if (name === 'options') {
+    const open = controls.classList.toggle('open');
+    root.querySelector('#btn-options').setAttribute('aria-expanded', String(open));
+    return;
+  }
+  // one-off actions close the phone options tray; toggles (timer, sound) leave it open
+  if (!['timer', 'mute', 'pause'].includes(name) && controls?.classList.contains('open')) {
+    controls.classList.remove('open');
+    root.querySelector('#btn-options').setAttribute('aria-expanded', 'false');
+  }
   switch (name) {
     case 'next': {
       const stages = stagesFor(g.rounds[g.roundIndex]);
