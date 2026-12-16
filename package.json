@@ -1,6 +1,6 @@
 {
   "name": "fourier-guess",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fourier epicycle guessing game for Mathrix (Art in Maths)",
   "scripts": {
     "test": "vitest run",
