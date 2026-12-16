@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { pointsForStage, validatePointsTable, standings } from '../src/game/scoring.js';
-import { pickRounds, shuffle } from '../src/game/rounds.js';
+import { pickRounds, shuffle, rememberPlayed } from '../src/game/rounds.js';
 import { addPlayer, renamePlayer, removePlayer } from '../src/game/players.js';
 import { initialState, startGame, nextStage, reveal, award, undoAward, nextRound, backToGame, validateState } from '../src/game/state.js';
 import { load, save, clear } from '../src/game/storage.js';
@@ -49,6 +49,42 @@ describe('standings', () => {
       { id: 'd', name: 'D', score: 0 },
     ]);
     expect(s.map((p) => [p.id, p.rank])).toEqual([['b', 1], ['a', 2], ['c', 2], ['d', 4]]);
+  });
+});
+
+describe('pickRounds variety', () => {
+  const plan = [1, 1, 1, 2, 2, 2, 3, 3, 4, 4];
+  const lib = [];
+  for (let d = 1; d <= 4; d++) {
+    for (let i = 0; i < 12; i++) lib.push({ id: `d${d}-${i}`, difficulty: d, category: i < 6 ? 'Country' : `Cat${i}` });
+  }
+  it('avoids recently played pictures while unplayed ones of the same difficulty remain', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const first = pickRounds(lib, 10, { plan, rng: seeded(seed) });
+      const second = pickRounds(lib, 10, { plan, rng: seeded(seed + 100), recent: first });
+      expect(second.filter((id) => first.includes(id))).toEqual([]);
+    }
+  });
+  it('still follows the difficulty plan when everything was played recently', () => {
+    const all = lib.map((i) => i.id);
+    const r = pickRounds(lib, 10, { plan, rng: seeded(5), recent: all });
+    expect(r.map((id) => Number(id[1]))).toEqual(plan);
+  });
+  it('spreads categories: never the same category twice in a row when others exist', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const r = pickRounds(lib, 10, { plan, rng: seeded(seed) });
+      const cats = r.map((id) => lib.find((i) => i.id === id).category);
+      for (let k = 1; k < cats.length; k++) expect(cats[k]).not.toBe(cats[k - 1]);
+      expect(cats.filter((c) => c === 'Country').length).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe('rememberPlayed', () => {
+  it('puts the newest game first, drops duplicates and caps the list', () => {
+    expect(rememberPlayed(['a', 'b', 'c'], ['c', 'd'], 4)).toEqual(['c', 'd', 'a', 'b']);
+    expect(rememberPlayed(null, ['x'])).toEqual(['x']);
+    expect(rememberPlayed(['a'], ['b'], 0)).toEqual([]);
   });
 });
 
