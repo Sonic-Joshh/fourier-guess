@@ -9,7 +9,7 @@ import { topCircles, approximationError } from '../fourier/dft.js';
 import { EpicycleRenderer } from '../render/epicycles.js';
 import { sfx, setMuted, isMuted, penTone } from '../audio/sfx.js';
 import * as G from '../game/state.js';
-import { pickRounds } from '../game/rounds.js';
+import { pickRounds, rememberPlayed } from '../game/rounds.js';
 import { addPlayer, renamePlayer, removePlayer } from '../game/players.js';
 import { pointsForStage, standings } from '../game/scoring.js';
 import { load, save, clear } from '../game/storage.js';
@@ -25,6 +25,8 @@ const KEY = CONFIG.storageKey;
 let store = {
   game: G.initialState(),
   setupPlayers: [],
+  /** picture ids of earlier games, newest first, so the next game picks fresh ones */
+  recent: [],
   settings: {
     speed: CONFIG.speed.default,
     muted: false,
@@ -56,6 +58,7 @@ function restore() {
   // drop a saved game whose pictures no longer exist (e.g. images.json was edited)
   if (game && game.rounds.every((id) => getImage(id))) store.game = game;
   if (Array.isArray(saved.setupPlayers)) store.setupPlayers = saved.setupPlayers.filter((p) => p && p.id && p.name);
+  if (Array.isArray(saved.recent)) store.recent = saved.recent.filter((id) => typeof id === 'string');
   if (saved.settings) store.settings = { ...store.settings, ...saved.settings };
 }
 
@@ -224,7 +227,12 @@ function showSetup() {
 }
 
 function newGame() {
-  const rounds = pickRounds(IMAGES, store.settings.rounds, { plan: CONFIG.roundPlan, progressive: CONFIG.progressiveDifficulty });
+  const rounds = pickRounds(IMAGES, store.settings.rounds, {
+    plan: CONFIG.roundPlan,
+    progressive: CONFIG.progressiveDifficulty,
+    recent: store.recent,
+  });
+  store.recent = rememberPlayed(store.recent, rounds, Math.floor(IMAGES.length * 0.6));
   store.game = G.startGame(store.game, store.setupPlayers, rounds);
   persist();
   route();
@@ -365,7 +373,7 @@ function updateAll() {
   if (!$('#round')) return;
 
   $('#round').innerHTML = `Round ${g.roundIndex + 1} of ${g.rounds.length}`;
-  $('#cat').innerHTML = img?.category ? `it’s ${article(img.category)} <b>${esc(img.category.toLowerCase())}</b>` : '';
+  $('#cat').innerHTML = img?.category ? `it’s ${article(img.category)} <b>${esc(categoryWords(img.category))}</b>` : '';
   $('#formula').innerHTML = formulaHtml(circles);
   $('#terms').innerHTML = termsHtml(topCircles(sorted, circles));
   const err = approximationError(sorted, circles) * 100;
@@ -743,6 +751,11 @@ function openHowTo() {
 /** "a" or "an" for a category name (vowel sound by first letter, good enough for our categories). */
 export function article(word) {
   return /^[aeiou]/i.test(word) ? 'an' : 'a';
+}
+
+/** Category as it reads mid-sentence: "Musical instrument" → "musical instrument", "Indian state" stays. */
+export function categoryWords(cat) {
+  return /^(Indian|American|Greek)\b/.test(cat) ? cat : cat.charAt(0).toLowerCase() + cat.slice(1);
 }
 
 function logoSlot() {
