@@ -69,12 +69,14 @@ export function startApp(el) {
   setMuted(store.settings.muted);
   window.addEventListener('keydown', onKey);
   window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('resize', () => renderer?.resize());
-  // Safari and Chrome only allow sound after a user gesture: unlock on the first one.
+  window.addEventListener('resize', () => {
+    renderer?.resize();
+    if (renderer && store.game.phase === 'playing' && root.querySelector('.game')) renderer.setLayout(drawingLayout(store.game.revealed));
+  });
+  // Browsers only allow sound after a user gesture, and may suspend it later (tab hidden, phone
+  // locked, a call): try on every gesture. unlock() returns at once when sound is already running.
   const unlock = () => sfx.unlock();
-  window.addEventListener('pointerdown', unlock, { once: true });
-  window.addEventListener('keydown', unlock, { once: true });
-  window.addEventListener('touchend', unlock, { once: true });
+  for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click']) window.addEventListener(ev, unlock, { capture: true, passive: true });
   // Never let one bad frame or handler stop the show: log and carry on.
   window.addEventListener('error', (e) => console.error('[fourier-guess]', e.error ?? e.message));
   route();
@@ -286,7 +288,7 @@ function showGame() {
         <button data-act="timer" id="btn-timer">Timer<span class="key">T</span></button>
         <button data-act="mute" id="btn-mute">Sound<span class="key">M</span></button>
         <button data-act="fullscreen">Fullscreen<span class="key">F</span></button>
-        <button data-act="host">Host screen<span class="key">V</span></button>
+        <button class="host-only" data-act="host">Host screen<span class="key">V</span></button>
         <button data-act="menu">Menu<span class="key">esc</span></button>
       </footer>
     </div>`;
@@ -319,6 +321,13 @@ function showGame() {
   });
 }
 
+/** Phone portrait: the maths panel is hidden, so the drawing sits centred above the N block. */
+const narrow = () => window.matchMedia('(max-width: 820px) and (orientation: portrait)').matches;
+function drawingLayout(revealed) {
+  if (narrow()) return revealed ? { scale: 0.34, centerX: 0.5, centerY: 0.46 } : { scale: 0.4, centerX: 0.5, centerY: 0.36 };
+  return revealed ? { scale: 0.32, centerX: 0.6, centerY: 0.58 } : { scale: 0.38, centerX: 0.6, centerY: 0.5 };
+}
+
 /** Point the renderer at the current stage (or the full reveal). */
 function loadStage({ instant = false } = {}) {
   const { rounds, roundIndex, stageIndex, revealed } = store.game;
@@ -326,11 +335,11 @@ function loadStage({ instant = false } = {}) {
   const sorted = sortedCoefficients(id);
   answerShown = false;
   if (revealed) {
-    renderer.setLayout({ scale: 0.32, centerX: 0.6, centerY: 0.58 });
+    renderer.setLayout(drawingLayout(true));
     renderer.setCoefficients(topCircles(sorted, CONFIG.revealCircles), { reveal: true, grow: false, instant, speedBoost: 2.2 });
     if (instant) answerShown = true;
   } else {
-    renderer.setLayout({ scale: 0.38, centerX: 0.6, centerY: 0.5 });
+    renderer.setLayout(drawingLayout(false));
     renderer.setCoefficients(topCircles(sorted, stagesFor(id)[stageIndex]), { grow: true, instant });
   }
   bufferElapsed = 0;
@@ -771,17 +780,29 @@ function toggleMute() {
 }
 
 function toggleFullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen?.();
-  else document.documentElement.requestFullscreen?.().catch(() => toast('Fullscreen was blocked by the browser'));
+  const d = document;
+  const el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) {
+    (d.exitFullscreen || d.webkitExitFullscreen)?.call(d);
+    return;
+  }
+  const request = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (request) {
+    Promise.resolve(request.call(el)).catch(() => toast('Fullscreen was blocked by the browser'));
+    return;
+  }
+  // iPhone Safari has no fullscreen for web pages; a home-screen icon opens without Safari's bars.
+  const standalone = navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  toast(standalone ? 'Already full screen' : 'On iPhone: tap Share, then “Add to Home Screen”, and open the game from that icon to play full screen.', 7000);
 }
 
 let toastTimer = 0;
-function toast(msg) {
+function toast(msg, ms = 2400) {
   document.querySelector('.toast')?.remove();
   const t = h(`<div class="toast">${esc(msg)}</div>`);
   document.body.appendChild(t);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.remove(), 2400);
+  toastTimer = setTimeout(() => t.remove(), ms);
 }
 
 function onKeyUp(e) {

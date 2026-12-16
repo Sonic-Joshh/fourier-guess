@@ -1,11 +1,15 @@
 /**
  * Synthesised sound (Web Audio). No files to load, works offline.
- * Safari only allows audio after a tap/click/key press, so unlock() must run inside the first gesture.
+ * Browsers only allow audio after a tap/click/key press, so unlock() runs on every gesture: the first
+ * creates the audio context, later ones resume it if the browser suspended it (tab hidden, phone call,
+ * screen locked, iOS "interrupted"). On iPhone, Web Audio is silenced by the ringer switch unless the
+ * page asks for "playback" audio, so unlock() does that too.
  */
 let ctx = null;
 let master = null;
 let muted = false;
 let pen = null; // { osc, gain } for the drawing tone
+let unlocked = false;
 
 export function setMuted(m) {
   muted = m;
@@ -22,9 +26,46 @@ function ac() {
     master.gain.value = muted ? 0 : 1;
     master.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume?.().catch(() => {});
   return ctx;
 }
+
+/** Silent looping <audio>: on older iOS this moves the page into the "playback" audio category. */
+let keepAlive = null;
+function playbackCategory() {
+  try {
+    if (navigator.audioSession) {
+      navigator.audioSession.type = 'playback'; // Safari 16.4+: ignore the ringer switch like a video would
+      return;
+    }
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) return;
+    if (!keepAlive) {
+      keepAlive = document.createElement('audio');
+      keepAlive.setAttribute('x-webkit-airplay', 'deny');
+      keepAlive.preload = 'auto';
+      keepAlive.loop = true;
+      keepAlive.src = SILENT_WAV;
+    }
+    keepAlive.play()?.catch(() => {});
+  } catch {
+    /* best effort */
+  }
+}
+
+/** 0.1 s of silence, 8 kHz 8-bit mono WAV. */
+const SILENT_WAV = (() => {
+  const n = 800;
+  const bytes = new Uint8Array(44 + n);
+  const v = new DataView(bytes.buffer);
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+  str(36, 'data'); v.setUint32(40, n, true); bytes.fill(128, 44);
+  let bin = '';
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return 'data:audio/wav;base64,' + btoa(bin);
+})();
 
 function tone(freq, start, dur, { type = 'sine', gain = 0.18 } = {}) {
   const a = ac();
@@ -84,10 +125,13 @@ export function penTone(relSpeed, level = 1) {
 }
 
 export const sfx = {
-  /** Call inside the first click/tap/key press: creates the audio context and plays silence (Safari). */
+  /** Call inside every click/tap/key press: creates or resumes the audio context and plays silence. */
   unlock() {
+    if (ctx && ctx.state === 'running' && unlocked) return;
+    playbackCategory();
     const a = ac();
     if (!a) return;
+    unlocked = a.state === 'running';
     const b = a.createBuffer(1, 1, 22050);
     const src = a.createBufferSource();
     src.buffer = b;
